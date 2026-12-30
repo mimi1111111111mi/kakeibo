@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- マイ家計簿 Version: v1.1 / 作成日時: 2026-12-30 20:05 JST -->
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -61,6 +62,18 @@
   .manual-launch-btn {
     background: #0f766e;
     box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
+  }
+  .scan-big-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 16px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
   }
   .card {
     background: var(--card);
@@ -226,6 +239,12 @@
     margin-top: 6px;
     font-size: 12px;
   }
+  .ver-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--sub);
+    margin: 6px 0 4px;
+  }
   label { display: block; font-size: 12px; color: var(--sub); margin: 8px 0 4px; }
   input, select {
     width: 100%;
@@ -363,9 +382,9 @@
         <input type="range" id="cropRange" min="30" max="100" value="70">
         <canvas id="cropPreview" style="width:100%;border:1px solid var(--line);border-radius:8px;margin-top:6px;"></canvas>
       </div>
-      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button class="btn sm" id="scanBtn" type="button">AIで解析して下書き入力</button>
-        <span id="scanStatus" style="font-size:12px;color:var(--sub);">判別できない品目は自動で「その他」に入ります。</span>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+        <button class="scan-big-btn" id="scanBtn" type="button">AIで解析して下書き入力</button>
+        <span id="scanStatus" style="font-size:12px;color:var(--sub);word-break:break-all;">判別できない品目は自動で「その他」に入ります。</span>
       </div>
     </div>
 
@@ -475,6 +494,8 @@
         </label>
       </div>
     </div>
+
+    <div class="ver-note">バージョン: v1.1 / 作成日時: 2026-12-30 20:05 JST</div>
   </section>
 </main>
 
@@ -486,6 +507,8 @@
   <button data-tab="settings">固定費・設定</button>
 </nav>
 <script>
+const APP_VERSION = "v1.1";
+const APP_BUILT_AT = "2026-12-30 20:05 JST";
 const CATEGORIES = ["食品", "日用品", "衣類", "病院", "光熱費", "通信費", "交際費", "その他"];
 const CAT_COLORS = {
   "食品":   { bg: "#dcfce7", fg: "#166534", bar: "#22c55e" },
@@ -1106,24 +1129,33 @@ async function scanReceipt() {
   const status = document.getElementById("scanStatus");
   if (!file || !loadedReceiptImg) { status.textContent = "先にレシート写真を選んでください。"; return; }
   if (!key) { status.textContent = "設定タブでGemini APIキーを保存すると解析できます。"; return; }
-  status.textContent = "AIで解析中…";
+
   const pct = Number(document.getElementById("cropRange").value);
-  const outCanvas = document.createElement("canvas");
-  const w = loadedReceiptImg.naturalWidth;
+  const srcW = loadedReceiptImg.naturalWidth;
   const cutY = Math.round(loadedReceiptImg.naturalHeight * (pct / 100));
-  outCanvas.width = w;
-  outCanvas.height = cutY;
-  outCanvas.getContext("2d").drawImage(loadedReceiptImg, 0, 0, w, cutY, 0, 0, w, cutY);
-  const base64 = outCanvas.toDataURL("image/jpeg", 0.9).split(",")[1];
+  const maxW = 1280;
+  const scale = srcW > maxW ? (maxW / srcW) : 1;
+  const outW = Math.max(1, Math.round(srcW * scale));
+  const outH = Math.max(1, Math.round(cutY * scale));
+  const outCanvas = document.createElement("canvas");
+  outCanvas.width = outW;
+  outCanvas.height = outH;
+  outCanvas.getContext("2d").drawImage(loadedReceiptImg, 0, 0, srcW, cutY, 0, 0, outW, outH);
+  const base64 = outCanvas.toDataURL("image/jpeg", 0.8).split(",")[1];
+  const kb = Math.round((base64.length * 0.75) / 1024);
+
+  const host = ["generativelanguage", "googleapis", "com"].join(".");
+  const endpoint = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent";
+  status.textContent = `AIで解析中…（${kb}KB / ${host}）`;
+
   const prompt = `日本のレシート画像を読み取り、次のJSONだけを返してください。品目ごとのcategoryが判別できない場合は必ず"その他"にしてください。
 {"date":"YYYY-MM-DD","store":"店名","category":"食品|日用品|衣類|病院|光熱費|通信費|交際費|その他","payment":"現金|イオンカード|三井住友VISA|PayPay|その他電子マネー|口座振替","total":数値,"items":[{"name":"品名","price":数値,"category":"食品|日用品|衣類|病院|光熱費|通信費|交際費|その他","sub":"細分類"}]}`;
   try {
-            const host = ["generativelanguage", "googleapis", "com"].join(".");
-    const endpoint = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
     const res = await fetch(endpoint, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "x-goog-api-key": key
       },
       body: JSON.stringify({
         contents: [{
@@ -1156,7 +1188,7 @@ async function scanReceipt() {
     });
     status.textContent = "読み取り完了。不明品目は「その他」に入っています。確認・修正して保存してください。";
   } catch (e) {
-    status.textContent = `解析エラー: ${e?.message || e}`;
+    status.textContent = `解析エラー(${host} / ${kb}KB): ${e?.message || e}`;
   }
 }
 

@@ -461,7 +461,7 @@
     <div class="card">
       <h2 style="font-size:15px;margin:0 0 6px;">レシートAI解析の設定（Gemini API）</h2>
       <p style="font-size:12px;color:var(--sub);margin:0 0 6px;">キーはこの端末内だけに保存されます。解析ボタンを押したときだけ画像を送信します。</p>
-      <input type="password" id="apiKeyInput" placeholder="AIza...（あとで設定可）">
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy... / AQ...（端末内のみ保存）">
       <button type="button" class="btn sub sm" id="saveKeyBtn" style="margin-top:8px;">キーを端末内に保存</button>
     </div>
 
@@ -1102,7 +1102,7 @@ function drawCropPreview() {
 
 async function scanReceipt() {
   const file = document.getElementById("receiptFile").files[0];
-  const key = localStorage.getItem("gemini_api_key") || "";
+  const key = (localStorage.getItem("gemini_api_key") || "").trim();
   const status = document.getElementById("scanStatus");
   if (!file || !loadedReceiptImg) { status.textContent = "先にレシート写真を選んでください。"; return; }
   if (!key) { status.textContent = "設定タブでGemini APIキーを保存すると解析できます。"; return; }
@@ -1118,10 +1118,13 @@ async function scanReceipt() {
   const prompt = `日本のレシート画像を読み取り、次のJSONだけを返してください。品目ごとのcategoryが判別できない場合は必ず"その他"にしてください。
 {"date":"YYYY-MM-DD","store":"店名","category":"食品|日用品|衣類|病院|光熱費|通信費|交際費|その他","payment":"現金|イオンカード|三井住友VISA|PayPay|その他電子マネー|口座振替","total":数値,"items":[{"name":"品名","price":数値,"category":"食品|日用品|衣類|病院|光熱費|通信費|交際費|その他","sub":"細分類"}]}`;
   try {
-    const endpoint = "https://googleapis.com" + encodeURIComponent(key);
+    const endpoint = "https://googleapis.com";
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": key
+      },
       body: JSON.stringify({
         contents: [{
           parts: [
@@ -1131,9 +1134,11 @@ async function scanReceipt() {
         }]
       })
     });
-    const json = await res.json();
+    const textBody = await res.text();
+    let json = {};
+    try { json = JSON.parse(textBody); } catch (_) {}
     if (!res.ok) {
-      status.textContent = "APIエラー(" + res.status + "): " + (json.error?.message || "キーまたはURLを確認");
+      status.textContent = `APIエラー(${res.status}): ${json.error?.message || textBody.slice(0, 120) || "キーまたはモデルを確認してください"}`;
       return;
     }
     const raw = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
@@ -1151,7 +1156,7 @@ async function scanReceipt() {
     });
     status.textContent = "読み取り完了。不明品目は「その他」に入っています。確認・修正して保存してください。";
   } catch (e) {
-    status.textContent = "解析に失敗しました。手入力で登録できます。";
+    status.textContent = `解析エラー: ${e?.message || e}`;
   }
 }
 

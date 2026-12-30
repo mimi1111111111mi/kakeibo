@@ -639,8 +639,12 @@
       return;
     }
 
+    const url = "https://generativelanguage.googleapis.com/v1beta/interactions";
     const cut = Number($("cutRange").value) || 70;
     const t0 = performance.now();
+    let stage = "画像圧縮";
+    let httpInfo = "未受信";
+    let rawSnippet = "";
     status.innerHTML = `<div class="hint">画像を圧縮して高速解析中...</div>`;
 
     try {
@@ -652,7 +656,6 @@
         "c は 日用品/衣類/医療/光熱・水道/通信/交際・娯楽/交通/住居・固定費/その他 のいずれか。食品のときは c を省略する。"
       ].join("");
 
-      const url = `https://googleapis.com{encodeURIComponent(apiKey)}`;
       const body = {
         model: AI_MODEL,
         store: false,
@@ -666,16 +669,33 @@
         ]
       };
 
+      stage = "API送信";
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
         body: JSON.stringify(body)
       });
-      const data = await res.json();
+      httpInfo = `HTTP ${res.status} ${res.statusText || ""}`.trim();
+
+      stage = "応答読込";
+      const rawText = await res.text();
+      rawSnippet = rawText.slice(0, 600);
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {}
+
       if (!res.ok) {
-        throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        throw new Error(data?.error?.message || `${httpInfo}（JSON以外の応答）`);
+      }
+      if (!data) {
+        throw new Error("応答をJSONとして解釈できませんでした");
       }
 
+      stage = "結果抽出";
       const parsed = extractReceiptPayload(data);
       $("inDate").value = /^\d{4}-\d{2}-\d{2}$/.test(parsed.date) ? parsed.date : state.selectedDate;
       $("inStore").value = parsed.store;
@@ -686,7 +706,13 @@
       const sec = ((performance.now() - t0) / 1000).toFixed(1);
       status.innerHTML = `<div class="okmsg">下書き入力しました（${parsed.items.length}件 / ${sec}秒）。内容を確認して保存してください。</div>`;
     } catch (err) {
-      status.innerHTML = `<div class="err">解析エラー: ${esc(err.message || err)}</div>`;
+      const detail = [
+        `解析エラー: ${err?.message || err}`,
+        `段階: ${stage} / 状態: ${httpInfo}`,
+        `URL: ${url} / model: ${AI_MODEL}`,
+        rawSnippet ? `応答先頭:\n${rawSnippet}` : ""
+      ].filter(Boolean).join("\n");
+      status.innerHTML = `<div class="err">${esc(detail)}</div>`;
     }
   }
   function effectiveTotal(entry) {

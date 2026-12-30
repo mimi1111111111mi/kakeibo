@@ -1118,12 +1118,11 @@ async function scanReceipt() {
   const prompt = `日本のレシート画像を読み取り、次のJSONだけを返してください。品目ごとのcategoryが判別できない場合は必ず"その他"にしてください。
 {"date":"YYYY-MM-DD","store":"店名","category":"食品|日用品|衣類|病院|光熱費|通信費|交際費|その他","payment":"現金|イオンカード|三井住友VISA|PayPay|その他電子マネー|口座振替","total":数値,"items":[{"name":"品名","price":数値,"category":"食品|日用品|衣類|病院|光熱費|通信費|交際費|その他","sub":"細分類"}]}`;
   try {
-    const endpoint = "https://googleapis.com";
+        const endpoint = "https://" + "googleapis.com" + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
     const res = await fetch(endpoint, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": key
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         contents: [{

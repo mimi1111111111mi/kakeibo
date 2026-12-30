@@ -1145,8 +1145,9 @@ async function scanReceipt() {
   const kb = Math.round((base64.length * 0.75) / 1024);
 
   const host = ["generativelanguage", "googleapis", "com"].join(".");
-  const endpoint = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent";
-  status.textContent = `AIで解析中…（${kb}KB / ${host}）`;
+    const host = ["generativelanguage", "googleapis", "com"].join(".");
+  const endpoint = "https://" + host + "/v1beta/interactions";
+  status.textContent = `AIで解析中…（${kb}KB / gemini-3.5-flash-lite）`;
 
   const prompt = `日本のレシート画像を読み取り、次のJSONだけを返してください。品目ごとのcategoryが判別できない場合は必ず"その他"にしてください。
 {"date":"YYYY-MM-DD","store":"店名","category":"食品|日用品|衣類|病院|光熱費|通信費|交際費|その他","payment":"現金|イオンカード|三井住友VISA|PayPay|その他電子マネー|口座振替","total":数値,"items":[{"name":"品名","price":数値,"category":"食品|日用品|衣類|病院|光熱費|通信費|交際費|その他","sub":"細分類"}]}`;
@@ -1155,25 +1156,28 @@ async function scanReceipt() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-goog-api-key": key
+        "x-goog-api-key": key,
+        "Api-Revision": "2026-05-20"
       },
       body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: "image/jpeg", data: base64 } }
-          ]
-        }]
+        model: "gemini-3.5-flash-lite",
+        store: false,
+        input: [
+          { type: "text", text: prompt },
+          { type: "image", data: base64, mime_type: "image/jpeg" }
+        ]
       })
     });
     const textBody = await res.text();
     let json = {};
     try { json = JSON.parse(textBody); } catch (_) {}
     if (!res.ok) {
-      status.textContent = `APIエラー(${res.status}): ${json.error?.message || textBody.slice(0, 120) || "キーまたはモデルを確認してください"}`;
+      status.textContent = `APIエラー(${res.status}): ${json.error?.message || textBody.slice(0, 140) || "リクエストを確認してください"}`;
       return;
     }
-    const raw = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const outputStep = (json.steps || []).slice().reverse().find(s => s.type === "model_output");
+    const textBlock = (outputStep?.content || []).find(c => c.type === "text");
+    const raw = textBlock?.text || "";
     const cleaned = raw.replace(/```json|```/g, "").trim();
     const match = cleaned.match(/\{[\s\S]*\}/);
     const data = JSON.parse(match ? match[0] : cleaned);

@@ -1132,9 +1132,14 @@ async function scanReceipt() {
       })
     });
     const json = await res.json();
+    if (!res.ok) {
+      status.textContent = "APIエラー(" + res.status + "): " + (json.error?.message || "キーまたはURLを確認");
+      return;
+    }
     const raw = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const cleaned = raw.replace(/```json|```/g, "").trim();
-    const data = JSON.parse(cleaned);
+    const match = cleaned.match(/\{[\s\S]*\}/);
+    const data = JSON.parse(match ? match[0] : cleaned);
     if (data.date) document.getElementById("fDate").value = data.date;
     if (data.store) document.getElementById("fStore").value = data.store;
     document.getElementById("fCategory").value = normalizeCat(data.category);

@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>マイ家計簿 v2.0</title>
+<title>マイ家計簿 v2.1</title>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -151,18 +151,61 @@
   button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
   button.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
   button.sm { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+  button.add-wide {
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px;
+    background: var(--pri-soft);
+    color: #1d4ed8;
+    border: 1.5px dashed #60a5fa;
+    font-size: 13px;
+    font-weight: 700;
+  }
   input, select, textarea {
     width: 100%;
-    border: 1px solid var(--line);
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 9px 10px;
     font-size: 14px;
     background: #fff;
     color: var(--ink);
   }
-  label { display: block; font-size: 12px; color: var(--sub); margin: 8px 0 4px; }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .row > * { flex: 1; }
+  input[type="date"] {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  label { display: block; font-size: 12px; color: var(--sub); margin: 8px 0 4px; font-weight: 600; }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: end;
+  }
+  .row > * { min-width: 0; }
+  .item-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .item-card-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .item-card-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 6px;
+  }
   .cal-nav {
     display: grid;
     grid-template-columns: auto auto 1fr auto auto;
@@ -279,13 +322,6 @@
     background: rgba(15, 23, 42, 0.35);
     pointer-events: none;
   }
-  .item-row {
-    display: grid;
-    grid-template-columns: 1.4fr 0.8fr 1fr auto;
-    gap: 6px;
-    margin-bottom: 6px;
-    align-items: center;
-  }
   .group-card {
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -324,9 +360,10 @@
     padding: 6px;
     margin-top: 4px;
     display: grid;
-    grid-template-columns: 1.3fr 0.8fr 0.9fr;
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
   }
+  .edit-box .ed-name { grid-column: 1 / -1; }
   .edit-actions {
     grid-column: 1 / -1;
     display: flex;
@@ -411,14 +448,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: 10px;
   }
   .modal-card {
     background: #ffffff;
     border-radius: 14px;
     width: 100%;
     max-width: 640px;
-    max-height: 90vh;
+    max-height: 92vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -428,9 +465,11 @@
     background: #0f766e;
     color: #fff;
     padding: 12px 14px;
+    font-size: 15px;
     font-weight: 700;
     text-align: center;
   }
+  .modal-head.manual { background: #1d4ed8; }
   .modal-body {
     padding: 12px 14px;
     overflow-y: auto;
@@ -443,18 +482,6 @@
     grid-template-columns: 1fr 1.4fr;
     gap: 8px;
     background: #f8fafc;
-  }
-  table.review-tbl {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-    margin-top: 8px;
-  }
-  table.review-tbl th, table.review-tbl td {
-    border-bottom: 1px solid var(--line);
-    padding: 6px 4px;
-    text-align: left;
-    vertical-align: middle;
   }
   .hint { font-size: 12px; color: var(--sub); margin: 4px 0 0; }
   .err {
@@ -517,9 +544,9 @@
 
     <div class="card">
       <div class="sec-title sec-items">品目</div>
-      <div class="row" style="justify-content:space-between;">
-        <div class="hint" id="selectedDateLabel">2026-12-30</div>
-        <button type="button" id="btnDeleteAllDay" class="sm danger" style="flex:0 0 auto;">この日を全体削除</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div class="hint" id="selectedDateLabel" style="margin:0;">2026-12-30</div>
+        <button type="button" id="btnDeleteAllDay" class="sm danger">この日を全体削除</button>
       </div>
       <div id="dayGroups" style="margin-top:8px;"></div>
     </div>
@@ -554,13 +581,13 @@
       </div>
       <label for="cutRange">赤線の位置（上から <strong id="cutVal">70</strong>%・赤線より下は取り込まない）</label>
       <input type="range" id="cutRange" min="20" max="100" value="70">
-      <button type="button" id="btnAnalyze" class="pri" style="width:100%;margin-top:8px;">AIで解析して内容確認</button>
+      <button type="button" id="btnAnalyze" class="pri" style="width:100%;margin-top:10px;">AIで解析して内容確認</button>
       <div class="hint">判別できない品目は自動で「その他」に入ります。値引きは直前の商品へ合算、クレジット記載は自動判定します。</div>
       <div id="aiStatus"></div>
     </div>
 
     <div class="card">
-      <h2>支出を登録（品目ごとの種別分け対応）</h2>
+      <h2>レシート内容の手動入力・追加</h2>
       <div class="row">
         <div>
           <label for="inDate">日付</label>
@@ -596,13 +623,11 @@
           </select>
         </div>
       </div>
-      <label>個々の品物（品物ごとに種別を割り振り・変更できます）</label>
+      <label>商品一覧（1段目: 品名 / 2段目: 値段・種別）</label>
       <div id="itemRows"></div>
-      <div class="row" style="margin-top:8px;">
-        <button type="button" id="btnAddItem">＋ 品物を追加</button>
-        <button type="button" id="btnSaveEntry" class="ok">端末内に保存する</button>
-      </div>
+      <button type="button" id="btnSaveEntry" class="ok" style="width:100%;margin-top:8px;">端末内に保存する</button>
       <div id="saveMsg"></div>
+      <button type="button" id="btnAddItem" class="add-wide">＋ 品名を追加</button>
     </div>
   </section>
 
@@ -619,9 +644,9 @@
           <input type="date" id="sumEnd">
         </div>
       </div>
-      <div class="row" style="margin-top:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
         <label style="margin:0;">集計する品目（複数選択可）</label>
-        <div style="display:flex;gap:6px;justify-content:flex-end;">
+        <div style="display:flex;gap:6px;">
           <button type="button" id="btnCatAll" class="sm">すべて選択</button>
           <button type="button" id="btnCatNone" class="sm">全解除</button>
         </div>
@@ -710,7 +735,7 @@
       <div id="backupMsg"></div>
     </div>
 
-    <div class="ver">バージョン: v2.0 / 作成日時: 2026-12-30 21:42 JST</div>
+    <div class="ver">バージョン: v2.1 / 作成日時: 2026-12-30 22:03 JST</div>
   </section>
 </main>
 
@@ -721,9 +746,44 @@
   <div id="overlayElapsed" style="font-size:12px;margin-top:4px;opacity:0.75;">0.0秒経過</div>
 </div>
 
+<div id="manualModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head manual">手入力で登録</div>
+    <div class="modal-body">
+      <div class="row">
+        <div>
+          <label for="mDate" style="margin-top:0;">日付</label>
+          <input type="date" id="mDate">
+        </div>
+        <div>
+          <label for="mBaseCat" style="margin-top:0;">基本の品目</label>
+          <select id="mBaseCat"></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="mStore">店名・内容</label>
+          <input type="text" id="mStore" placeholder="例: イオン明石店">
+        </div>
+        <div>
+          <label for="mPay">支払方法</label>
+          <select id="mPay"></select>
+        </div>
+      </div>
+      <label>商品一覧（品名・値段・種別）</label>
+      <div id="manualItemRows"></div>
+      <button type="button" id="btnManualAddItem" class="add-wide">＋ 品名を追加</button>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="btnManualCancel">閉じる</button>
+      <button type="button" id="btnManualSave" class="ok">保存してカレンダーへ</button>
+    </div>
+  </div>
+</div>
+
 <div id="reviewModal" class="modal-backdrop hidden">
   <div class="modal-card">
-    <div class="modal-head">解析内容の確認</div>
+    <div class="modal-head">解析内容の確認（編集・追加可）</div>
     <div class="modal-body" id="reviewBody"></div>
     <div class="modal-foot">
       <button type="button" id="btnReviewCancel">戻って調整</button>
@@ -733,7 +793,7 @@
 </div>
 <script>
 (() => {
-  const APP_VERSION = "v2.0";
+  const APP_VERSION = "v2.1";
   const DB_NAME = "my_kakeibo_db";
   const DB_VER = 1;
   const KEY_STORAGE = "kakeibo_gemini_api_key";
@@ -1110,23 +1170,47 @@
     }
   }
 
+  function syncReviewHeaderFromDom() {
+    if (!state.pendingReview) return;
+    const d = $("revDate");
+    const s = $("revStore");
+    const py = $("revPay");
+    const t = $("revTotal");
+    if (d) state.pendingReview.date = d.value || state.pendingReview.date;
+    if (s) state.pendingReview.store = s.value;
+    if (py) state.pendingReview.pay = py.value;
+    if (t && t.value !== "") state.pendingReview.total = Number(t.value);
+  }
+
+  function recalcReviewTotal() {
+    if (!state.pendingReview) return;
+    const sum = state.pendingReview.items.reduce((a, b) => a + Number(b.amount || 0), 0);
+    state.pendingReview.total = sum;
+    const totEl = $("revTotal");
+    if (totEl) totEl.value = sum;
+  }
+
   function openReviewModal() {
     const p = state.pendingReview;
     if (!p) return;
     const payOpts = PAY_METHODS.map((m) =>
       `<option value="${esc(m)}"${m === p.pay ? " selected" : ""}>${esc(m)}</option>`
     ).join("");
-    const rows = p.items.map((it, idx) => {
+    const cards = p.items.map((it, idx) => {
       const catOpts = CATEGORIES.map((c) =>
         `<option value="${esc(c)}"${c === normalizeCategory(it.category) ? " selected" : ""}>${esc(c)}</option>`
       ).join("");
+      const amtVal = (it.amount === "" || it.amount === null || it.amount === undefined) ? "" : it.amount;
       return (
-        `<tr data-ridx="${idx}">` +
-        `<td>${esc(it.name)}</td>` +
-        `<td style="text-align:right;white-space:nowrap;">${yen(it.amount)}</td>` +
-        `<td><select class="rev-cat" style="padding:4px 6px;font-size:12px;">${catOpts}</select></td>` +
-        `<td><button type="button" class="sm danger rev-del">×</button></td>` +
-        `</tr>`
+        `<div class="item-card" data-ridx="${idx}">` +
+        `<div class="item-card-top">` +
+        `<input type="text" class="rev-name" placeholder="品名" value="${esc(it.name || "")}">` +
+        `<button type="button" class="sm danger rev-del">×</button>` +
+        `</div>` +
+        `<div class="item-card-bottom">` +
+        `<input type="number" class="rev-amt" inputmode="numeric" placeholder="値段（円）" value="${esc(amtVal)}">` +
+        `<select class="rev-cat">${catOpts}</select>` +
+        `</div></div>`
       );
     }).join("");
 
@@ -1139,14 +1223,30 @@
       `<div><label for="revPay">支払方法</label><select id="revPay">${payOpts}</select></div>` +
       `<div><label for="revTotal">合計（円）</label><input type="number" id="revTotal" inputmode="numeric" value="${esc(p.total)}"></div>` +
       `</div>` +
-      `<table class="review-tbl">` +
-      `<thead><tr><th>品名</th><th style="text-align:right;">金額</th><th>種別</th><th></th></tr></thead>` +
-      `<tbody>${rows || `<tr><td colspan="4" class="hint">品目なし（合計金額のみで登録されます）</td></tr>`}</tbody>` +
-      `</table>`;
+      `<label>商品一覧（品名・値段・種別を変更できます）</label>` +
+      `<div id="revItemsWrap">${cards || `<div class="hint">品目なし（下のボタンで追加できます）</div>`}</div>` +
+      `<button type="button" id="btnRevAddItem" class="add-wide">＋ 品名を追加</button>`;
 
+    $("reviewBody").querySelectorAll(".rev-name").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const idx = Number(e.target.closest(".item-card").dataset.ridx);
+        if (state.pendingReview?.items[idx]) {
+          state.pendingReview.items[idx].name = e.target.value;
+        }
+      });
+    });
+    $("reviewBody").querySelectorAll(".rev-amt").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const idx = Number(e.target.closest(".item-card").dataset.ridx);
+        if (state.pendingReview?.items[idx]) {
+          state.pendingReview.items[idx].amount = e.target.value === "" ? "" : Number(e.target.value);
+          recalcReviewTotal();
+        }
+      });
+    });
     $("reviewBody").querySelectorAll(".rev-cat").forEach((sel) => {
       sel.addEventListener("change", (e) => {
-        const idx = Number(e.target.closest("tr").dataset.ridx);
+        const idx = Number(e.target.closest(".item-card").dataset.ridx);
         if (state.pendingReview?.items[idx]) {
           state.pendingReview.items[idx].category = e.target.value;
         }
@@ -1154,30 +1254,39 @@
     });
     $("reviewBody").querySelectorAll(".rev-del").forEach((btn) => {
       btn.addEventListener("click", (e) => {
-        const idx = Number(e.target.closest("tr").dataset.ridx);
+        syncReviewHeaderFromDom();
+        const idx = Number(e.target.closest(".item-card").dataset.ridx);
         if (!state.pendingReview) return;
-        state.pendingReview.date = $("revDate").value || state.pendingReview.date;
-        state.pendingReview.store = $("revStore").value.trim() || state.pendingReview.store;
-        state.pendingReview.pay = $("revPay").value;
         state.pendingReview.items.splice(idx, 1);
-        state.pendingReview.total = state.pendingReview.items.reduce((a, b) => a + Number(b.amount || 0), 0);
+        recalcReviewTotal();
         openReviewModal();
       });
     });
+    $("btnRevAddItem").addEventListener("click", () => {
+      syncReviewHeaderFromDom();
+      state.pendingReview.items.push({ name: "", amount: "", category: "食品" });
+      openReviewModal();
+      const cardsEl = $("reviewBody").querySelectorAll(".rev-name");
+      if (cardsEl.length) cardsEl[cardsEl.length - 1].focus();
+    });
+
     $("reviewModal").classList.remove("hidden");
   }
 
   async function applyReviewAndSave() {
     const p = state.pendingReview;
     if (!p) return;
-    const date = $("revDate").value || state.selectedDate;
-    const store = $("revStore").value.trim() || "レシート";
-    const pay = $("revPay").value || PAY_METHODS[0];
-    const items = p.items.map((it) => ({
-      name: it.name || store,
-      amount: Number(it.amount || 0),
-      category: normalizeCategory(it.category)
-    }));
+    syncReviewHeaderFromDom();
+    const date = p.date || state.selectedDate;
+    const store = String(p.store || "").trim() || "レシート";
+    const pay = p.pay || PAY_METHODS[0];
+    const items = p.items
+      .filter((it) => String(it.name || "").trim() !== "" || (it.amount !== "" && it.amount !== null && it.amount !== undefined))
+      .map((it) => ({
+        name: String(it.name || "").trim() || store,
+        amount: Number(it.amount || 0),
+        category: normalizeCategory(it.category)
+      }));
     const totVal = $("revTotal").value.trim();
     const total = totVal !== ""
       ? Number(totVal)
@@ -1206,8 +1315,8 @@
     state.pendingReview = null;
     $("reviewModal").classList.add("hidden");
     clearReceiptImage();
-    $("aiStatus").innerHTML = `<div class="okmsg">反映して保存しました（${esc(date)} / ${esc(store)} / ${esc(pay)} / ${yen(total)}）。レシート画像は削除しました。</div>`;
-    renderCalendarAndMonth();
+    $("aiStatus").innerHTML = "";
+    switchView("calendar");
   }
 
   function effectiveTotal(entry) {
@@ -1306,9 +1415,8 @@
         `<div class="${cls}" data-date="${dStr}">` +
         `<div class="cal-day">${d}</div>` +
         (holName ? `<div class="cal-hol">${esc(holName)}</div>` : "") +
-        `<div>` +
         (exp ? `<div class="cal-amt">-${exp.toLocaleString("ja-JP")}</div>` : "") +
-        `</div></div>`
+        `</div>`
       );
     }
     $("calBody").innerHTML = cells.join("");
@@ -1460,25 +1568,82 @@
     });
   }
 
+  function appendItemCardTo(container, defaultCat, it = { name: "", amount: "", category: defaultCat }) {
+    const card = document.createElement("div");
+    card.className = "item-card";
+    const cat = normalizeCategory(it.category || defaultCat);
+    const opts = CATEGORIES.map((c) =>
+      `<option value="${esc(c)}"${c === cat ? " selected" : ""}>${esc(c)}</option>`
+    ).join("");
+    const amtVal = (it.amount === "" || it.amount === null || it.amount === undefined) ? "" : it.amount;
+    card.innerHTML =
+      `<div class="item-card-top">` +
+      `<input type="text" class="it-name" placeholder="品名" value="${esc(it.name || "")}">` +
+      `<button type="button" class="sm danger it-del">×</button>` +
+      `</div>` +
+      `<div class="item-card-bottom">` +
+      `<input type="number" class="it-amt" inputmode="numeric" placeholder="値段（円）" value="${esc(amtVal)}">` +
+      `<select class="it-cat">${opts}</select>` +
+      `</div>`;
+    card.querySelector(".it-del").addEventListener("click", () => card.remove());
+    container.appendChild(card);
+    return card;
+  }
+
   function renderItemRows(items) {
     const wrap = $("itemRows");
     wrap.innerHTML = "";
-    items.forEach((it) => appendItemRow(it));
+    const defCat = $("inBaseCat").value || "食品";
+    items.forEach((it) => appendItemCardTo(wrap, defCat, it));
   }
 
-  function appendItemRow(it = { name: "", amount: "", category: $("inBaseCat").value || "食品" }) {
-    const row = document.createElement("div");
-    row.className = "item-row";
-    const opts = CATEGORIES.map((c) =>
-      `<option value="${esc(c)}"${c === normalizeCategory(it.category) ? " selected" : ""}>${esc(c)}</option>`
-    ).join("");
-    row.innerHTML =
-      `<input type="text" class="it-name" placeholder="品名" value="${esc(it.name || "")}">` +
-      `<input type="number" class="it-amt" inputmode="numeric" placeholder="金額" value="${it.amount !== "" && it.amount !== undefined ? esc(it.amount) : ""}">` +
-      `<select class="it-cat">${opts}</select>` +
-      `<button type="button" class="sm danger it-del">×</button>`;
-    row.querySelector(".it-del").addEventListener("click", () => row.remove());
-    $("itemRows").appendChild(row);
+  function openManualModal() {
+    $("mDate").value = state.selectedDate;
+    $("mBaseCat").value = $("inBaseCat").value || "食品";
+    $("mStore").value = "";
+    $("mPay").value = $("inPay").value || PAY_METHODS[0];
+    const wrap = $("manualItemRows");
+    wrap.innerHTML = "";
+    appendItemCardTo(wrap, $("mBaseCat").value || "食品");
+    $("manualModal").classList.remove("hidden");
+  }
+
+  async function saveManualModal() {
+    const date = $("mDate").value || state.selectedDate;
+    const baseCat = $("mBaseCat").value || "食品";
+    const store = $("mStore").value.trim() || baseCat;
+    const pay = $("mPay").value || PAY_METHODS[0];
+    const items = [];
+    $("manualItemRows").querySelectorAll(".item-card").forEach((c) => {
+      const name = c.querySelector(".it-name").value.trim();
+      const amtStr = c.querySelector(".it-amt").value.trim();
+      const cat = normalizeCategory(c.querySelector(".it-cat").value);
+      if (name || amtStr !== "") {
+        items.push({ name: name || store, amount: Number(amtStr || 0), category: cat });
+      }
+    });
+    const total = items.reduce((a, b) => a + Number(b.amount || 0), 0);
+    const entry = {
+      id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      date,
+      store,
+      pay,
+      type: "no_receipt",
+      total,
+      items: items.length ? items : [{ name: store, amount: total, category: baseCat }]
+    };
+
+    await dbPut("entries", entry);
+    state.entries = await dbAll("entries");
+    const [y, m] = date.split("-").map(Number);
+    if (y && m) {
+      state.year = y;
+      state.month = m;
+      state.selectedDate = date;
+      $("inDate").value = date;
+    }
+    $("manualModal").classList.add("hidden");
+    switchView("calendar");
   }
 
   async function saveEntry() {
@@ -1490,7 +1655,7 @@
     const totalVal = $("inTotal").value.trim();
 
     const items = [];
-    $("itemRows").querySelectorAll(".item-row").forEach((r) => {
+    $("itemRows").querySelectorAll(".item-card").forEach((r) => {
       const name = r.querySelector(".it-name").value.trim();
       const amtStr = r.querySelector(".it-amt").value.trim();
       const cat = normalizeCategory(r.querySelector(".it-cat").value);
@@ -1525,7 +1690,7 @@
     $("inStore").value = "";
     $("inTotal").value = "";
     renderItemRows([{ name: "", amount: "", category: baseCat }]);
-    renderCalendarAndMonth();
+    switchView("calendar");
   }
 
   function renderSummaryChips() {
@@ -1691,10 +1856,12 @@
   }
 
   async function init() {
-    $("inBaseCat").innerHTML = CATEGORIES
-      .map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    const catOpts = CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
     const payOpts = PAY_METHODS.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+    $("inBaseCat").innerHTML = catOpts;
+    $("mBaseCat").innerHTML = catOpts;
     $("inPay").innerHTML = payOpts;
+    $("mPay").innerHTML = payOpts;
     $("tplPay").innerHTML = payOpts;
     $("inDate").value = state.selectedDate;
     $("sumStart").value = `${state.year}-${pad2(state.month)}-01`;
@@ -1704,7 +1871,6 @@
     updateCutUI(localStorage.getItem(CUT_STORAGE) || 70);
     renderItemRows([{ name: "", amount: "", category: "食品" }]);
 
-    // DB読み込みを待たずに曜日・日付を即時描画
     renderCalendarAndMonth();
 
     $("btnReload").addEventListener("click", () => {
@@ -1716,10 +1882,15 @@
       switchView("entry");
       $("receiptFile").click();
     });
-    $("btnQuickManual").addEventListener("click", () => {
-      switchView("entry");
-      $("inStore").focus();
+    $("btnQuickManual").addEventListener("click", openManualModal);
+    $("btnManualCancel").addEventListener("click", () => {
+      $("manualModal").classList.add("hidden");
     });
+    $("btnManualAddItem").addEventListener("click", () => {
+      const card = appendItemCardTo($("manualItemRows"), $("mBaseCat").value || "食品");
+      card.querySelector(".it-name").focus();
+    });
+    $("btnManualSave").addEventListener("click", saveManualModal);
     $("tapCardSum").addEventListener("click", () => switchView("card"));
 
     document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -1767,7 +1938,10 @@
     });
     $("btnReviewApply").addEventListener("click", applyReviewAndSave);
 
-    $("btnAddItem").addEventListener("click", () => appendItemRow());
+    $("btnAddItem").addEventListener("click", () => {
+      const card = appendItemCardTo($("itemRows"), $("inBaseCat").value || "食品");
+      card.querySelector(".it-name").focus();
+    });
     $("btnSaveEntry").addEventListener("click", saveEntry);
 
     $("sumStart").addEventListener("change", renderSummary);

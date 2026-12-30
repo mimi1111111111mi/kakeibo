@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>マイ家計簿 v1.8</title>
+<title>マイ家計簿 v1.9</title>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -34,22 +34,49 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: var(--card);
-    border-bottom: 1px solid var(--line);
-    padding: 10px 14px;
+    background: linear-gradient(135deg, #1d4ed8, #0f766e);
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding: 10px 14px 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
   }
   .head-row {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    justify-content: center;
+    min-height: 32px;
   }
-  header h1 { margin: 0; font-size: 18px; }
+  header h1 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+  #btnReload {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border-color: rgba(255,255,255,0.38);
+  }
   .quick-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
+  }
+  #btnQuickCam {
+    background: #ffffff;
+    color: #1d4ed8;
+    border-color: #ffffff;
+  }
+  #btnQuickManual {
+    background: rgba(255,255,255,0.16);
+    color: #ffffff;
+    border-color: rgba(255,255,255,0.42);
   }
   main { max-width: 720px; margin: 0 auto; padding: 12px; }
   .card {
@@ -60,6 +87,19 @@
     margin-bottom: 12px;
   }
   h2 { margin: 0 0 10px; font-size: 15px; }
+  .sec-title {
+    margin: -14px -14px 12px;
+    padding: 9px 12px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+  }
+  .sec-cal { background: #334155; }
+  .sec-items { background: #0f766e; }
+  .sec-balance { background: #4338ca; }
   .hidden { display: none !important; }
   button {
     border: 1px solid var(--line);
@@ -74,7 +114,7 @@
   button.pri { background: var(--pri); color: #fff; border-color: var(--pri); }
   button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
   button.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
-  button.sm { padding: 5px 9px; font-size: 12px; }
+  button.sm { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
   input, select, textarea {
     width: 100%;
     border: 1px solid var(--line);
@@ -100,9 +140,11 @@
     gap: 4px;
     text-align: center;
   }
-  .cal-dow { font-size: 11px; color: var(--sub); padding: 2px 0; }
+  .cal-dow { font-size: 11px; color: var(--sub); padding: 2px 0; font-weight: 600; }
+  .cal-dow.sat { color: #1d4ed8; }
+  .cal-dow.sun { color: #be123c; }
   .cal-cell {
-    min-height: 48px;
+    min-height: 52px;
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 3px 2px;
@@ -114,9 +156,16 @@
     justify-content: space-between;
   }
   .cal-cell.empty { border: none; background: transparent; cursor: default; }
-  .cal-cell.sel { border-color: var(--pri); background: var(--pri-soft); }
-  .cal-amt { font-size: 10px; color: var(--danger); word-break: break-all; }
-  .cal-inc { font-size: 10px; color: var(--ok); word-break: break-all; }
+  .cal-cell.sat { background: #e0f2fe; border-color: #bae6fd; }
+  .cal-cell.sun, .cal-cell.holiday { background: #ffe4e6; border-color: #fecdd3; }
+  .cal-cell.sel {
+    border: 2px solid var(--pri);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+  }
+  .cal-day { font-weight: 600; line-height: 1.2; }
+  .cal-hol { font-size: 8px; color: #be123c; line-height: 1.1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .cal-amt { font-size: 9px; color: var(--danger); word-break: break-all; }
+  .cal-inc { font-size: 9px; color: var(--ok); word-break: break-all; }
   .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .stat-box {
     border: 1px solid var(--line);
@@ -157,7 +206,7 @@
   }
   .item-row {
     display: grid;
-    grid-template-columns: 1.5fr 0.8fr 1fr auto;
+    grid-template-columns: 1.4fr 0.8fr 1fr auto;
     gap: 6px;
     margin-bottom: 6px;
     align-items: center;
@@ -173,25 +222,164 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     font-weight: 600;
+    margin-bottom: 4px;
   }
   .sub-item {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
     color: #334155;
-    padding: 3px 0;
+    padding: 5px 0;
     border-top: 1px dashed var(--line);
+  }
+  .sub-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .edit-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 6px;
+    margin-top: 4px;
+    display: grid;
+    grid-template-columns: 1.3fr 0.8fr 0.9fr;
+    gap: 4px;
+  }
+  .edit-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 2px;
   }
   .badge {
     display: inline-block;
-    font-size: 11px;
+    font-size: 10px;
     padding: 1px 6px;
     border-radius: 999px;
     background: #e2e8f0;
     color: #334155;
     margin-right: 4px;
+  }
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip.on {
+    background: var(--pri-soft);
+    border-color: var(--pri);
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+  }
+  .toggle-row input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    padding: 20px;
+    text-align: center;
+  }
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 5px solid rgba(255,255,255,0.28);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+    margin-bottom: 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(15, 23, 42, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-card {
+    background: #ffffff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+  }
+  .modal-head {
+    background: #0f766e;
+    color: #fff;
+    padding: 12px 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .modal-body {
+    padding: 12px 14px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-foot {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+    background: #f8fafc;
+  }
+  table.review-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  table.review-tbl th, table.review-tbl td {
+    border-bottom: 1px solid var(--line);
+    padding: 6px 4px;
+    text-align: left;
+    vertical-align: middle;
   }
   .tabs {
     position: fixed;
@@ -200,20 +388,20 @@
     bottom: 0;
     z-index: 30;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     background: var(--card);
     border-top: 1px solid var(--line);
   }
   .tabs button {
     border: none;
     border-radius: 0;
-    padding: 10px 4px;
-    font-size: 11px;
+    padding: 10px 2px;
+    font-size: 10px;
     color: var(--sub);
     background: transparent;
   }
   .tabs button.active { color: var(--pri); background: var(--pri-soft); }
-  .hint { font-size: 12px; color: var(--sub); margin: 6px 0 0; }
+  .hint { font-size: 12px; color: var(--sub); margin: 4px 0 0; }
   .err {
     font-size: 12px;
     color: var(--danger);
@@ -244,7 +432,7 @@
     <button type="button" id="btnReload" class="sm">↻ 最新反映</button>
   </div>
   <div class="quick-actions">
-    <button type="button" id="btnQuickCam" class="pri">📷 レシート撮影</button>
+    <button type="button" id="btnQuickCam">📷 レシート撮影</button>
     <button type="button" id="btnQuickManual">✎ 手入力</button>
   </div>
 </header>
@@ -252,7 +440,7 @@
 <main>
   <section id="view-calendar">
     <div class="card">
-      <h2>カレンダー</h2>
+      <div class="sec-title sec-cal">カレンダー</div>
       <div class="cal-nav">
         <button type="button" id="prevYear" class="sm">◀</button>
         <strong id="labelYear">2026年</strong>
@@ -268,7 +456,16 @@
     </div>
 
     <div class="card">
-      <h2>収支</h2>
+      <div class="sec-title sec-items">品目</div>
+      <div class="row" style="justify-content:space-between;">
+        <div class="hint" id="selectedDateLabel">2026-12-30</div>
+        <button type="button" id="btnDeleteAllDay" class="sm danger" style="flex:0 0 auto;">この日を全体削除</button>
+      </div>
+      <div id="dayGroups" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title sec-balance">収支</div>
       <div class="hint" id="sumMonthLabel">2026年12月</div>
       <div class="stat-grid" style="margin-top:8px;">
         <div class="stat-box">
@@ -289,12 +486,6 @@
         </div>
       </div>
     </div>
-
-    <div class="card">
-      <h2>品目別</h2>
-      <div class="hint" id="selectedDateLabel">2026-12-30</div>
-      <div id="dayGroups" style="margin-top:8px;"></div>
-    </div>
   </section>
   <section id="view-entry" class="hidden">
     <div class="card">
@@ -307,8 +498,8 @@
       </div>
       <label for="cutRange">赤線の位置（上から <strong id="cutVal">70</strong>%・赤線より下は取り込まない）</label>
       <input type="range" id="cutRange" min="20" max="100" value="70">
-      <button type="button" id="btnAnalyze" class="pri" style="width:100%;margin-top:8px;">AIで解析して下書き入力</button>
-      <div class="hint">判別できない品目は自動で「その他」に入ります。</div>
+      <button type="button" id="btnAnalyze" class="pri" style="width:100%;margin-top:8px;">AIで解析して内容確認</button>
+      <div class="hint">判別できない品目は自動で「その他」に入ります。値引きは直前の商品へ合算します。</div>
       <div id="aiStatus"></div>
     </div>
 
@@ -362,13 +553,26 @@
 
   <section id="view-summary" class="hidden">
     <div class="card">
-      <h2>集計</h2>
+      <h2>集計（日付範囲・品目の複数選択）</h2>
       <div class="row">
-        <button type="button" class="sm sum-tab pri" data-period="week">週単位</button>
-        <button type="button" class="sm sum-tab" data-period="month">月単位</button>
-        <button type="button" class="sm sum-tab" data-period="year">年単位</button>
+        <div>
+          <label for="sumStart">開始日</label>
+          <input type="date" id="sumStart">
+        </div>
+        <div>
+          <label for="sumEnd">終了日</label>
+          <input type="date" id="sumEnd">
+        </div>
       </div>
-      <div id="summaryBody" style="margin-top:10px;"></div>
+      <div class="row" style="margin-top:8px;">
+        <label style="margin:0;">集計する品目（複数選択可）</label>
+        <div style="display:flex;gap:6px;justify-content:flex-end;">
+          <button type="button" id="btnCatAll" class="sm">すべて選択</button>
+          <button type="button" id="btnCatNone" class="sm">全解除</button>
+        </div>
+      </div>
+      <div id="sumCatChips" class="chip-wrap"></div>
+      <div id="summaryBody" style="margin-top:12px;"></div>
     </div>
   </section>
 
@@ -380,7 +584,7 @@
     </div>
   </section>
 
-  <section id="view-settings" class="hidden">
+  <section id="view-fixed" class="hidden">
     <div class="card">
       <h2>公共料金・年1回払いテンプレート（クレジット対応）</h2>
       <div class="hint">毎月・隔月・年1回（NHK受信料など）を登録でき、カード払いにすると突合にも自動反映されます。</div>
@@ -421,6 +625,16 @@
       <button type="button" id="btnAddTpl" class="pri" style="width:100%;margin-top:8px;">テンプレート追加</button>
       <div id="tplList" style="margin-top:10px;"></div>
     </div>
+  </section>
+
+  <section id="view-settings" class="hidden">
+    <div class="card">
+      <h2>操作確認の設定</h2>
+      <label class="toggle-row" for="optConfirmActions" style="margin:0;color:var(--ink);font-size:13px;">
+        <span>削除・内容変更の前に確認メッセージを表示する</span>
+        <input type="checkbox" id="optConfirmActions" checked>
+      </label>
+    </div>
 
     <div class="card">
       <h2>レシートAI解析の設定（Gemini API）</h2>
@@ -441,39 +655,64 @@
       <div id="backupMsg"></div>
     </div>
 
-    <div class="ver">バージョン: v1.8 / 作成日時: 2026-12-30 20:57 JST</div>
+    <div class="ver">バージョン: v1.9 / 作成日時: 2026-12-30 21:20 JST</div>
   </section>
 </main>
+
+<div id="aiOverlay" class="overlay hidden">
+  <div class="spinner"></div>
+  <div style="font-size:16px;font-weight:700;">レシートを解析中です…</div>
+  <div id="overlayStage" style="font-size:13px;margin-top:6px;opacity:0.9;">準備中</div>
+  <div id="overlayElapsed" style="font-size:12px;margin-top:4px;opacity:0.75;">0.0秒経過</div>
+</div>
+
+<div id="reviewModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">解析内容の確認</div>
+    <div class="modal-body" id="reviewBody"></div>
+    <div class="modal-foot">
+      <button type="button" id="btnReviewCancel">戻って調整</button>
+      <button type="button" id="btnReviewApply" class="ok">反映（保存確定）</button>
+    </div>
+  </div>
+</div>
 
 <nav class="tabs">
   <button type="button" class="tab-btn active" data-view="calendar">カレンダー</button>
   <button type="button" class="tab-btn" data-view="entry">登録・読取</button>
   <button type="button" class="tab-btn" data-view="summary">集計</button>
   <button type="button" class="tab-btn" data-view="card">カード突合</button>
-  <button type="button" class="tab-btn" data-view="settings">固定費・設定</button>
+  <button type="button" class="tab-btn" data-view="fixed">固定費</button>
+  <button type="button" class="tab-btn" data-view="settings">設定</button>
 </nav>
 <script>
 (() => {
-  const APP_VERSION = "v1.8";
+  const APP_VERSION = "v1.9";
   const DB_NAME = "my_kakeibo_db";
   const DB_VER = 1;
   const KEY_STORAGE = "kakeibo_gemini_api_key";
   const CUT_STORAGE = "kakeibo_cut_percent";
+  const CONFIRM_STORAGE = "kakeibo_confirm_actions";
   const AI_MODEL = "gemini-3.5-flash-lite";
+  const API_URL = "https://googleapis.com";
 
   const CATEGORIES = [
     "食品", "日用品", "衣類", "医療", "光熱・水道",
     "通信", "交際・娯楽", "交通", "住居・固定費", "収入", "その他"
   ];
+  const EXPENSE_CATEGORIES = CATEGORIES.filter((c) => c !== "収入");
   const PAY_METHODS = [
     "現金", "電子マネー", "クレジットカード（末締・翌27日払）", "銀行口座引落・振込"
   ];
+  const DISCOUNT_RE = /(割引|値引|クーポン|OFF|ｏｆｆ|見切|特典|\d+%引|\d+円引)/i;
 
   const state = {
     year: 2026,
     month: 12,
     selectedDate: "2026-12-30",
-    period: "week",
+    selectedCats: new Set(EXPENSE_CATEGORIES),
+    pendingReview: null,
+    editingTarget: null,
     entries: [],
     templates: []
   };
@@ -485,10 +724,74 @@
   const yen = (n) => "¥" + Number(n || 0).toLocaleString("ja-JP");
   const pad2 = (n) => String(n).padStart(2, "0");
   const isCardPay = (p) => String(p || "").includes("クレジットカード");
+  const shouldConfirm = () => localStorage.getItem(CONFIRM_STORAGE) !== "0";
+  const askConfirm = (msg) => (shouldConfirm() ? window.confirm(msg) : true);
 
   function normalizeCategory(c) {
     if (!c) return "食品";
     return CATEGORIES.includes(c) ? c : "その他";
+  }
+
+  function nthMonday(year, month, n) {
+    const firstDow = new Date(year, month - 1, 1).getDay();
+    return 1 + ((8 - firstDow) % 7) + (n - 1) * 7;
+  }
+
+  function getJapanHolidaysForYear(year) {
+    const map = {};
+    const add = (m, d, name) => {
+      map[`${year}-${pad2(m)}-${pad2(d)}`] = name;
+    };
+    add(1, 1, "元日");
+    add(1, nthMonday(year, 1, 2), "成人の日");
+    add(2, 11, "建国記念の日");
+    add(2, 23, "天皇誕生日");
+    const vernal = Math.floor(20.8431 + 0.242194 * (year - 1980) - Math.floor((year - 1980) / 4));
+    add(3, vernal, "春分の日");
+    add(4, 29, "昭和の日");
+    add(5, 3, "憲法記念日");
+    add(5, 4, "みどりの日");
+    add(5, 5, "こどもの日");
+    add(7, nthMonday(year, 7, 3), "海の日");
+    add(8, 11, "山の日");
+    add(9, nthMonday(year, 9, 3), "敬老の日");
+    const autumn = Math.floor(23.2488 + 0.242194 * (year - 1980) - Math.floor((year - 1980) / 4));
+    add(9, autumn, "秋分の日");
+    add(10, nthMonday(year, 10, 2), "スポーツの日");
+    add(11, 3, "文化の日");
+    add(11, 23, "勤労感謝の日");
+
+    // 国民の休日（祝日に挟まれた平日）
+    for (let m = 1; m <= 12; m++) {
+      const last = new Date(year, m, 0).getDate();
+      for (let d = 2; d < last; d++) {
+        const cur = `${year}-${pad2(m)}-${pad2(d)}`;
+        const prev = `${year}-${pad2(m)}-${pad2(d - 1)}`;
+        const next = `${year}-${pad2(m)}-${pad2(d + 1)}`;
+        const dow = new Date(year, m - 1, d).getDay();
+        if (!map[cur] && dow !== 0 && map[prev] && map[next]) {
+          add(m, d, "国民の休日");
+        }
+      }
+    }
+
+    // 振替休日（日曜が祝日の場合、直後の平日）
+    const origKeys = Object.keys(map).sort();
+    for (const key of origKeys) {
+      const dt = new Date(key + "T00:00:00");
+      if (dt.getDay() !== 0) continue;
+      const sub = new Date(dt);
+      do {
+        sub.setDate(sub.getDate() + 1);
+      } while (
+        sub.getFullYear() === year &&
+        map[`${sub.getFullYear()}-${pad2(sub.getMonth() + 1)}-${pad2(sub.getDate())}`]
+      );
+      if (sub.getFullYear() === year) {
+        add(sub.getMonth() + 1, sub.getDate(), "振替休日");
+      }
+    }
+    return map;
   }
 
   function openDb() {
@@ -538,11 +841,18 @@
     });
   }
 
+  function clearReceiptImage() {
+    $("receiptFile").value = "";
+    const img = $("receiptPreview");
+    img.removeAttribute("src");
+    $("previewWrap").classList.add("hidden");
+  }
+
   function buildReceiptBase64(img, cutPercent) {
     const natW = img.naturalWidth || img.width;
     const natH = img.naturalHeight || img.height;
     const cropH = Math.max(1, Math.round(natH * (cutPercent / 100)));
-    const maxWidth = 1000;
+    const maxWidth = 1200;
     const scale = Math.min(1, maxWidth / natW);
     const w = Math.max(1, Math.round(natW * scale));
     const h = Math.max(1, Math.round(cropH * scale));
@@ -553,17 +863,31 @@
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, w, h);
-    ctx.filter = "grayscale(100%) contrast(1.15)";
+    ctx.filter = "grayscale(100%) contrast(1.2)";
     ctx.drawImage(img, 0, 0, natW, cropH, 0, 0, w, h);
 
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
     return dataUrl.split(",")[1];
+  }
+
+  function mergeDiscountItems(items) {
+    const merged = [];
+    for (const it of items) {
+      let amt = Number(it.amount || 0);
+      const isDiscount = amt < 0 || DISCOUNT_RE.test(it.name || "");
+      if (isDiscount && amt > 0) amt = -amt;
+
+      if (isDiscount && merged.length > 0) {
+        merged[merged.length - 1].amount += amt;
+      } else {
+        merged.push({ ...it, amount: amt });
+      }
+    }
+    return merged;
   }
 
   function extractReceiptPayload(data) {
     let text = "";
-
-    // 1. Interactions API の steps 形式（thought をスキップ）
     if (Array.isArray(data?.steps)) {
       const chunks = [];
       for (const step of data.steps) {
@@ -578,8 +902,6 @@
       }
       text = chunks.join("\n").trim();
     }
-
-    // 2. output_text / candidates 形式（フォールバック）
     if (!text && typeof data?.output_text === "string") {
       text = data.output_text.trim();
     }
@@ -591,7 +913,6 @@
         .join("\n")
         .trim();
     }
-
     if (!text) {
       throw new Error("応答からテキストを抽出できませんでした");
     }
@@ -607,30 +928,41 @@
     }
 
     const raw = JSON.parse(cleaned.slice(start, end + 1));
-    const date = raw.d || raw.date || state.selectedDate;
-    const store = raw.s || raw.store || "";
-    const totalRaw = raw.t ?? raw.total;
-    const total = (totalRaw !== undefined && totalRaw !== null && totalRaw !== "")
-      ? Number(totalRaw)
-      : null;
-
+    const dateRaw = raw.d || raw.date || state.selectedDate;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : state.selectedDate;
+    const store = String(raw.s || raw.store || "レシート");
     const rawItems = Array.isArray(raw.i) ? raw.i : (Array.isArray(raw.items) ? raw.items : []);
-    const items = rawItems
-      .map((it) => ({
-        name: String(it.n ?? it.name ?? "").trim(),
-        amount: Number(it.a ?? it.amount ?? 0),
-        category: normalizeCategory(it.c ?? it.category)
-      }))
-      .filter((it) => it.name !== "" || !Number.isNaN(it.amount));
+    const items = mergeDiscountItems(
+      rawItems
+        .map((it) => ({
+          name: String(it.n ?? it.name ?? "").trim(),
+          amount: Number(it.a ?? it.amount ?? 0),
+          category: normalizeCategory(it.c ?? it.category)
+        }))
+        .filter((it) => it.name !== "" || !Number.isNaN(it.amount))
+    );
+    const totalRaw = raw.t ?? raw.total;
+    const total = (totalRaw !== undefined && totalRaw !== null && totalRaw !== "" && !Number.isNaN(Number(totalRaw)))
+      ? Number(totalRaw)
+      : items.reduce((a, b) => a + Number(b.amount || 0), 0);
 
-    return { date, store, total, items };
+    return { date, store, pay: $("inPay").value || PAY_METHODS[0], total, items };
+  }
+  function showAiOverlay(stageText, startMs) {
+    $("overlayStage").textContent = stageText;
+    $("overlayElapsed").textContent = `${((performance.now() - startMs) / 1000).toFixed(1)}秒経過`;
+    $("aiOverlay").classList.remove("hidden");
+  }
+
+  function hideAiOverlay() {
+    $("aiOverlay").classList.add("hidden");
   }
 
   async function analyzeReceiptImage() {
     const status = $("aiStatus");
     const apiKey = (localStorage.getItem(KEY_STORAGE) || "").trim();
     if (!apiKey) {
-      status.innerHTML = `<div class="err">先に「固定費・設定」タブで Gemini API キーを保存してください。</div>`;
+      status.innerHTML = `<div class="err">先に「設定」タブで Gemini API キーを保存してください。</div>`;
       return;
     }
     const img = $("receiptPreview");
@@ -639,20 +971,24 @@
       return;
     }
 
-    const url = "https://generativelanguage.googleapis.com/v1beta/interactions";
     const cut = Number($("cutRange").value) || 70;
     const t0 = performance.now();
     let stage = "画像圧縮";
     let httpInfo = "未受信";
     let rawSnippet = "";
-    status.innerHTML = `<div class="hint">画像を圧縮して高速解析中...</div>`;
+    status.innerHTML = "";
+    showAiOverlay("画像を圧縮しています…", t0);
+    const timer = setInterval(() => {
+      $("overlayElapsed").textContent = `${((performance.now() - t0) / 1000).toFixed(1)}秒経過`;
+    }, 100);
 
     try {
       const base64 = buildReceiptBase64(img, cut);
       const prompt = [
         "日本のレシートから1行のミニファイJSONのみ返す。前置き・改行・コードブロック不要。",
-        'キー: d="YYYY-MM-DD", s="店名", t=合計整数, i=[{n:"品名",a:整数,c:"種別"}]。',
-        "値引き・クーポンは a を負の整数にする。",
+        'キー: d="YYYY-MM-DD", s="店名", t=税込合計整数, i=[{n:"品名",a:整数,c:"種別"}]。',
+        "直後の値引き・割引・クーポン行は独立させず、直前商品の金額aから差し引いて合算する。",
+        "小計・消費税内訳・お預り・お釣り・レジ番号・ポイント残高は除外し、aの合計がtに一致するよう整理する。",
         "c は 日用品/衣類/医療/光熱・水道/通信/交際・娯楽/交通/住居・固定費/その他 のいずれか。食品のときは c を省略する。"
       ].join("");
 
@@ -669,8 +1005,9 @@
         ]
       };
 
-      stage = "API送信";
-      const res = await fetch(url, {
+      stage = "AI送信";
+      showAiOverlay("AIでレシートを読み取っています…", t0);
+      const res = await fetch(API_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -695,26 +1032,125 @@
         throw new Error("応答をJSONとして解釈できませんでした");
       }
 
-      stage = "結果抽出";
+      stage = "結果整理";
+      showAiOverlay("品目と値引きを整理しています…", t0);
       const parsed = extractReceiptPayload(data);
-      $("inDate").value = /^\d{4}-\d{2}-\d{2}$/.test(parsed.date) ? parsed.date : state.selectedDate;
-      $("inStore").value = parsed.store;
-      $("inTotal").value = parsed.total !== null && !Number.isNaN(parsed.total) ? parsed.total : "";
-      $("inType").value = "receipt";
-      renderItemRows(parsed.items.length ? parsed.items : [{ name: "", amount: "", category: "食品" }]);
-
-      const sec = ((performance.now() - t0) / 1000).toFixed(1);
-      status.innerHTML = `<div class="okmsg">下書き入力しました（${parsed.items.length}件 / ${sec}秒）。内容を確認して保存してください。</div>`;
+      state.pendingReview = parsed;
+      openReviewModal();
     } catch (err) {
       const detail = [
         `解析エラー: ${err?.message || err}`,
         `段階: ${stage} / 状態: ${httpInfo}`,
-        `URL: ${url} / model: ${AI_MODEL}`,
+        `URL: ${API_URL} / model: ${AI_MODEL}`,
         rawSnippet ? `応答先頭:\n${rawSnippet}` : ""
       ].filter(Boolean).join("\n");
       status.innerHTML = `<div class="err">${esc(detail)}</div>`;
+    } finally {
+      clearInterval(timer);
+      hideAiOverlay();
     }
   }
+
+  function openReviewModal() {
+    const p = state.pendingReview;
+    if (!p) return;
+    const payOpts = PAY_METHODS.map((m) =>
+      `<option value="${esc(m)}"${m === p.pay ? " selected" : ""}>${esc(m)}</option>`
+    ).join("");
+    const rows = p.items.map((it, idx) => {
+      const catOpts = EXPENSE_CATEGORIES.map((c) =>
+        `<option value="${esc(c)}"${c === normalizeCategory(it.category) ? " selected" : ""}>${esc(c)}</option>`
+      ).join("");
+      return (
+        `<tr data-ridx="${idx}">` +
+        `<td>${esc(it.name)}</td>` +
+        `<td style="text-align:right;white-space:nowrap;">${yen(it.amount)}</td>` +
+        `<td><select class="rev-cat" style="padding:4px 6px;font-size:12px;">${catOpts}</select></td>` +
+        `<td><button type="button" class="sm danger rev-del">×</button></td>` +
+        `</tr>`
+      );
+    }).join("");
+
+    $("reviewBody").innerHTML =
+      `<div class="row">` +
+      `<div><label for="revDate" style="margin-top:0;">日付</label><input type="date" id="revDate" value="${esc(p.date)}"></div>` +
+      `<div><label for="revStore" style="margin-top:0;">店名</label><input type="text" id="revStore" value="${esc(p.store)}"></div>` +
+      `</div>` +
+      `<div class="row">` +
+      `<div><label for="revPay">支払方法</label><select id="revPay">${payOpts}</select></div>` +
+      `<div><label for="revTotal">合計（円）</label><input type="number" id="revTotal" inputmode="numeric" value="${esc(p.total)}"></div>` +
+      `</div>` +
+      `<table class="review-tbl">` +
+      `<thead><tr><th>品名</th><th style="text-align:right;">金額</th><th>種別</th><th></th></tr></thead>` +
+      `<tbody>${rows || `<tr><td colspan="4" class="hint">品目なし（合計金額のみで登録されます）</td></tr>`}</tbody>` +
+      `</table>`;
+
+    $("reviewBody").querySelectorAll(".rev-cat").forEach((sel) => {
+      sel.addEventListener("change", (e) => {
+        const idx = Number(e.target.closest("tr").dataset.ridx);
+        if (state.pendingReview?.items[idx]) {
+          state.pendingReview.items[idx].category = e.target.value;
+        }
+      });
+    });
+    $("reviewBody").querySelectorAll(".rev-del").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const idx = Number(e.target.closest("tr").dataset.ridx);
+        if (!state.pendingReview) return;
+        state.pendingReview.date = $("revDate").value || state.pendingReview.date;
+        state.pendingReview.store = $("revStore").value.trim() || state.pendingReview.store;
+        state.pendingReview.pay = $("revPay").value;
+        state.pendingReview.items.splice(idx, 1);
+        state.pendingReview.total = state.pendingReview.items.reduce((a, b) => a + Number(b.amount || 0), 0);
+        openReviewModal();
+      });
+    });
+    $("reviewModal").classList.remove("hidden");
+  }
+
+  async function applyReviewAndSave() {
+    const p = state.pendingReview;
+    if (!p) return;
+    const date = $("revDate").value || state.selectedDate;
+    const store = $("revStore").value.trim() || "レシート";
+    const pay = $("revPay").value || PAY_METHODS[0];
+    const items = p.items.map((it) => ({
+      name: it.name || store,
+      amount: Number(it.amount || 0),
+      category: normalizeCategory(it.category)
+    }));
+    const totVal = $("revTotal").value.trim();
+    const total = totVal !== ""
+      ? Number(totVal)
+      : items.reduce((a, b) => a + Number(b.amount || 0), 0);
+
+    const entry = {
+      id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      date,
+      store,
+      pay,
+      type: "receipt",
+      total,
+      items: items.length ? items : [{ name: store, amount: total, category: "食品" }]
+    };
+
+    await dbPut("entries", entry);
+    state.entries = await dbAll("entries");
+    const [y, m] = date.split("-").map(Number);
+    if (y && m) {
+      state.year = y;
+      state.month = m;
+      state.selectedDate = date;
+      $("inDate").value = date;
+    }
+
+    state.pendingReview = null;
+    $("reviewModal").classList.add("hidden");
+    clearReceiptImage();
+    $("aiStatus").innerHTML = `<div class="okmsg">反映して保存しました（${esc(date)} / ${esc(store)} / ${yen(total)}）。レシート画像は削除しました。</div>`;
+    renderCalendarAndMonth();
+  }
+
   function effectiveTotal(entry) {
     if (entry.total !== null && entry.total !== undefined && entry.total !== "" && !Number.isNaN(Number(entry.total))) {
       return Number(entry.total);
@@ -744,8 +1180,7 @@
     for (const tpl of state.templates) {
       if (!isTemplateDueInMonth(tpl, year, month)) continue;
       const dStr = templateDateInMonth(tpl, year, month);
-      const already = base.some((e) => e.templateId === tpl.id);
-      if (already) continue;
+      if (base.some((e) => e.templateId === tpl.id)) continue;
       virtuals.push({
         id: `tpl_${tpl.id}_${year}_${pad2(month)}`,
         templateId: tpl.id,
@@ -761,27 +1196,18 @@
     return base.concat(virtuals).sort((a, b) => a.date.localeCompare(b.date));
   }
 
-  function switchView(name) {
-    ["calendar", "entry", "summary", "card", "settings"].forEach((v) => {
-      $(`view-${v}`).classList.toggle("hidden", v !== name);
-    });
-    document.querySelectorAll(".tab-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.view === name);
-    });
-    if (name === "calendar") renderCalendarAndMonth();
-    if (name === "summary") renderSummary();
-    if (name === "card") renderCardReconcile();
-    if (name === "settings") renderTemplates();
-  }
-
   function renderCalendarAndMonth() {
     $("labelYear").textContent = `${state.year}年`;
     $("labelMonth").textContent = `${state.month}月`;
     $("sumMonthLabel").textContent = `${state.year}年${state.month}月`;
 
     const dows = ["日", "月", "火", "水", "木", "金", "土"];
-    $("calDow").innerHTML = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+    $("calDow").innerHTML = dows.map((d, i) => {
+      const cls = i === 0 ? " sun" : (i === 6 ? " sat" : "");
+      return `<div class="cal-dow${cls}">${d}</div>`;
+    }).join("");
 
+    const holidays = getJapanHolidaysForYear(state.year);
     const monthRows = getMonthEntriesWithTemplates(state.year, state.month);
     const byDate = {};
     let totalExp = 0;
@@ -815,12 +1241,21 @@
       cells.push(`<div class="cal-cell empty"></div>`);
     }
     for (let d = 1; d <= lastDay; d++) {
+      const dow = (firstDow + d - 1) % 7;
       const dStr = `${state.year}-${pad2(state.month)}-${pad2(d)}`;
+      const holName = holidays[dStr] || "";
       const info = byDate[dStr];
-      const selCls = dStr === state.selectedDate ? " sel" : "";
+      const cls = [
+        "cal-cell",
+        dow === 0 ? "sun" : (dow === 6 ? "sat" : ""),
+        holName ? "holiday" : "",
+        dStr === state.selectedDate ? "sel" : ""
+      ].filter(Boolean).join(" ");
+
       cells.push(
-        `<div class="cal-cell${selCls}" data-date="${dStr}">` +
-        `<div>${d}</div>` +
+        `<div class="${cls}" data-date="${dStr}">` +
+        `<div class="cal-day">${d}</div>` +
+        (holName ? `<div class="cal-hol">${esc(holName)}</div>` : "") +
         `<div>` +
         (info?.exp ? `<div class="cal-amt">-${info.exp.toLocaleString("ja-JP")}</div>` : "") +
         (info?.inc ? `<div class="cal-inc">+${info.inc.toLocaleString("ja-JP")}</div>` : "") +
@@ -831,6 +1266,7 @@
     $("calBody").querySelectorAll(".cal-cell[data-date]").forEach((el) => {
       el.addEventListener("click", () => {
         state.selectedDate = el.dataset.date;
+        state.editingTarget = null;
         $("inDate").value = state.selectedDate;
         renderCalendarAndMonth();
       });
@@ -838,37 +1274,138 @@
 
     renderDayGroups(monthRows);
   }
-
   function renderDayGroups(monthRows) {
     $("selectedDateLabel").textContent = state.selectedDate;
     const rows = monthRows.filter((e) => e.date === state.selectedDate);
+    const hasReal = rows.some((e) => !e.virtual);
+    $("btnDeleteAllDay").disabled = !hasReal;
+
     if (!rows.length) {
       $("dayGroups").innerHTML = `<div class="hint">この日の記録はありません。</div>`;
       return;
     }
+
     $("dayGroups").innerHTML = rows.map((e) => {
       const tot = effectiveTotal(e);
-      const sub = (e.items || []).map((it) =>
-        `<div class="sub-item">` +
-        `<span><span class="badge">${esc(it.category || "その他")}</span>${esc(it.name)}</span>` +
-        `<span>${yen(it.amount)}</span></div>`
-      ).join("");
-      const delBtn = e.virtual
+      const sub = (e.items || []).map((it, idx) => {
+        const isEditing = !e.virtual &&
+          state.editingTarget &&
+          state.editingTarget.entryId === e.id &&
+          state.editingTarget.itemIndex === idx;
+
+        if (isEditing) {
+          const catOpts = CATEGORIES.map((c) =>
+            `<option value="${esc(c)}"${c === normalizeCategory(it.category) ? " selected" : ""}>${esc(c)}</option>`
+          ).join("");
+          return (
+            `<div class="edit-box" data-eid="${esc(e.id)}" data-idx="${idx}">` +
+            `<input type="text" class="ed-name" value="${esc(it.name || "")}" placeholder="品名">` +
+            `<input type="number" class="ed-amt" inputmode="numeric" value="${esc(it.amount)}" placeholder="金額">` +
+            `<select class="ed-cat">${catOpts}</select>` +
+            `<div class="edit-actions">` +
+            `<button type="button" class="sm ed-cancel">キャンセル</button>` +
+            `<button type="button" class="sm ok ed-save">変更保存</button>` +
+            `</div></div>`
+          );
+        }
+
+        const itemBtns = e.virtual
+          ? ""
+          : `<button type="button" class="sm btn-edit-item" data-eid="${esc(e.id)}" data-idx="${idx}">編集</button>` +
+            `<button type="button" class="sm danger btn-del-item" data-eid="${esc(e.id)}" data-idx="${idx}">削除</button>`;
+
+        return (
+          `<div class="sub-item">` +
+          `<span><span class="badge">${esc(it.category || "その他")}</span>${esc(it.name)}</span>` +
+          `<span class="sub-right"><strong>${yen(it.amount)}</strong>${itemBtns}</span>` +
+          `</div>`
+        );
+      }).join("");
+
+      const grpBtn = e.virtual
         ? `<span class="badge">自動予定</span>`
-        : `<button type="button" class="sm danger btn-del-entry" data-id="${esc(e.id)}">削除</button>`;
+        : `<button type="button" class="sm danger btn-del-entry" data-id="${esc(e.id)}">グループ削除</button>`;
+
       return (
         `<div class="group-card">` +
         `<div class="group-head">` +
         `<span>${esc(e.store || "無題")} <span class="badge">${esc(e.pay)}</span></span>` +
-        `<span>${e.type === "income" ? "+" : ""}${yen(tot)} ${delBtn}</span>` +
+        `<span class="sub-right">${e.type === "income" ? "+" : ""}${yen(tot)} ${grpBtn}</span>` +
         `</div>${sub}</div>`
       );
     }).join("");
 
     $("dayGroups").querySelectorAll(".btn-del-entry").forEach((btn) => {
       btn.addEventListener("click", async () => {
+        if (!askConfirm("このレシート／入力グループを削除しますか？")) return;
         await dbDel("entries", btn.dataset.id);
         state.entries = await dbAll("entries");
+        state.editingTarget = null;
+        renderCalendarAndMonth();
+      });
+    });
+
+    $("dayGroups").querySelectorAll(".btn-edit-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.editingTarget = {
+          entryId: btn.dataset.eid,
+          itemIndex: Number(btn.dataset.idx)
+        };
+        renderDayGroups(monthRows);
+      });
+    });
+
+    $("dayGroups").querySelectorAll(".ed-cancel").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.editingTarget = null;
+        renderDayGroups(monthRows);
+      });
+    });
+
+    $("dayGroups").querySelectorAll(".ed-save").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const box = btn.closest(".edit-box");
+        const eid = box.dataset.eid;
+        const idx = Number(box.dataset.idx);
+        const newName = box.querySelector(".ed-name").value.trim();
+        const newAmt = Number(box.querySelector(".ed-amt").value || 0);
+        const newCat = normalizeCategory(box.querySelector(".ed-cat").value);
+
+        if (!askConfirm(`「${newName || "品目"}（${yen(newAmt)} / ${newCat}）」に変更しますか？`)) return;
+
+        const target = state.entries.find((x) => x.id === eid);
+        if (!target || !Array.isArray(target.items) || !target.items[idx]) return;
+        target.items[idx] = {
+          name: newName || target.store || "品目",
+          amount: newAmt,
+          category: newCat
+        };
+        target.total = target.items.reduce((a, b) => a + Number(b.amount || 0), 0);
+        await dbPut("entries", target);
+        state.entries = await dbAll("entries");
+        state.editingTarget = null;
+        renderCalendarAndMonth();
+      });
+    });
+
+    $("dayGroups").querySelectorAll(".btn-del-item").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const eid = btn.dataset.eid;
+        const idx = Number(btn.dataset.idx);
+        const target = state.entries.find((x) => x.id === eid);
+        if (!target || !Array.isArray(target.items) || !target.items[idx]) return;
+        const it = target.items[idx];
+        if (!askConfirm(`商品「${it.name}（${yen(it.amount)}）」を削除しますか？`)) return;
+
+        target.items.splice(idx, 1);
+        if (target.items.length === 0) {
+          await dbDel("entries", eid);
+        } else {
+          target.total = target.items.reduce((a, b) => a + Number(b.amount || 0), 0);
+          await dbPut("entries", target);
+        }
+        state.entries = await dbAll("entries");
+        state.editingTarget = null;
         renderCalendarAndMonth();
       });
     });
@@ -942,49 +1479,96 @@
     renderCalendarAndMonth();
   }
 
+  function renderSummaryChips() {
+    $("sumCatChips").innerHTML = EXPENSE_CATEGORIES.map((c) => {
+      const on = state.selectedCats.has(c) ? " on" : "";
+      return `<button type="button" class="chip${on}" data-cat="${esc(c)}">${state.selectedCats.has(c) ? "✓ " : ""}${esc(c)}</button>`;
+    }).join("");
+    $("sumCatChips").querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const c = btn.dataset.cat;
+        if (state.selectedCats.has(c)) state.selectedCats.delete(c);
+        else state.selectedCats.add(c);
+        renderSummaryChips();
+        renderSummary();
+      });
+    });
+  }
+
+  function collectEntriesInRange(startDate, endDate) {
+    if (!startDate || !endDate || startDate > endDate) return [];
+    const [sy, sm] = startDate.split("-").map(Number);
+    const [ey, em] = endDate.split("-").map(Number);
+    let y = sy;
+    let m = sm;
+    const all = [];
+    let guard = 0;
+    while ((y < ey || (y === ey && m <= em)) && guard < 120) {
+      all.push(...getMonthEntriesWithTemplates(y, m));
+      m++;
+      if (m > 12) { m = 1; y++; }
+      guard++;
+    }
+    return all.filter((e) => e.date >= startDate && e.date <= endDate);
+  }
+
   function renderSummary() {
-    let targetRows = [];
-    let title = "";
-    if (state.period === "week") {
-      const base = new Date(state.selectedDate + "T00:00:00");
-      const start = new Date(base);
-      start.setDate(base.getDate() - base.getDay());
-      const end = new Date(start);
-      end.setDate(start.getDate() + 6);
-      const sStr = `${start.getFullYear()}-${pad2(start.getMonth() + 1)}-${pad2(start.getDate())}`;
-      const eStr = `${end.getFullYear()}-${pad2(end.getMonth() + 1)}-${pad2(end.getDate())}`;
-      title = `週集計（${sStr} 〜 ${eStr}）`;
-      targetRows = state.entries.filter((e) => e.date >= sStr && e.date <= eStr);
-    } else if (state.period === "month") {
-      title = `月集計（${state.year}年${state.month}月・固定費予定含む）`;
-      targetRows = getMonthEntriesWithTemplates(state.year, state.month);
-    } else {
-      title = `年集計（${state.year}年・固定費予定含む）`;
-      for (let m = 1; m <= 12; m++) {
-        targetRows = targetRows.concat(getMonthEntriesWithTemplates(state.year, m));
-      }
+    const startDate = $("sumStart").value;
+    const endDate = $("sumEnd").value;
+    if (!startDate || !endDate) {
+      $("summaryBody").innerHTML = `<div class="hint">開始日と終了日を指定してください。</div>`;
+      return;
+    }
+    if (startDate > endDate) {
+      $("summaryBody").innerHTML = `<div class="err">開始日は終了日以前の日付を指定してください。</div>`;
+      return;
+    }
+    if (state.selectedCats.size === 0) {
+      $("summaryBody").innerHTML = `<div class="hint">集計する品目を1つ以上選択してください。</div>`;
+      return;
     }
 
+    const rows = collectEntriesInRange(startDate, endDate);
     const byCat = {};
-    for (const e of targetRows) {
+    const matchedItems = [];
+
+    for (const e of rows) {
       if (e.type === "income") continue;
-      if (Array.isArray(e.items) && e.items.length) {
-        for (const it of e.items) {
-          const c = normalizeCategory(it.category);
-          byCat[c] = (byCat[c] || 0) + Number(it.amount || 0);
-        }
-      } else {
-        byCat["その他"] = (byCat["その他"] || 0) + effectiveTotal(e);
+      const items = (Array.isArray(e.items) && e.items.length)
+        ? e.items
+        : [{ name: e.store || "支出", amount: effectiveTotal(e), category: "その他" }];
+      for (const it of items) {
+        const c = normalizeCategory(it.category);
+        if (!state.selectedCats.has(c)) continue;
+        const amt = Number(it.amount || 0);
+        byCat[c] = (byCat[c] || 0) + amt;
+        matchedItems.push({ date: e.date, store: e.store, name: it.name, amount: amt, category: c });
       }
     }
 
-    const list = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-    const sum = list.reduce((a, [, v]) => a + v, 0);
+    const catList = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const grandTotal = catList.reduce((a, [, v]) => a + v, 0);
+
+    const catHtml = catList.length
+      ? catList.map(([c, v]) => `<div class="sub-item"><span>${esc(c)}</span><strong>${yen(v)}</strong></div>`).join("")
+      : `<div class="hint">条件に一致する支出はありません。</div>`;
+
+    const detailHtml = matchedItems.length
+      ? `<div class="hint" style="margin-top:10px;">該当明細（${matchedItems.length}件）</div>` +
+        matchedItems
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .map((m) =>
+            `<div class="sub-item">` +
+            `<span><span class="badge">${esc(m.category)}</span>${esc(m.date)} ${esc(m.name)}</span>` +
+            `<span>${yen(m.amount)}</span></div>`
+          ).join("")
+      : "";
+
     $("summaryBody").innerHTML =
-      `<div class="hint">${esc(title)} / 合計支出: <strong>${yen(sum)}</strong></div>` +
-      (list.length
-        ? list.map(([c, v]) => `<div class="sub-item"><span>${esc(c)}</span><strong>${yen(v)}</strong></div>`).join("")
-        : `<div class="hint">対象期間の支出はありません。</div>`);
+      `<div class="stat-box" style="margin-bottom:8px;">` +
+      `<div class="stat-label">${esc(startDate)} 〜 ${esc(endDate)}（選択 ${state.selectedCats.size}品目）</div>` +
+      `<div class="stat-val">${yen(grandTotal)}</div>` +
+      `</div>${catHtml}${detailHtml}`;
   }
 
   function renderCardReconcile() {
@@ -1027,11 +1611,25 @@
     ).join("");
     $("tplList").querySelectorAll(".del-tpl").forEach((b) => {
       b.addEventListener("click", async () => {
+        if (!askConfirm("この固定費テンプレートを削除しますか？")) return;
         await dbDel("templates", b.dataset.id);
         state.templates = await dbAll("templates");
         renderTemplates();
       });
     });
+  }
+
+  function switchView(name) {
+    ["calendar", "entry", "summary", "card", "fixed", "settings"].forEach((v) => {
+      $(`view-${v}`).classList.toggle("hidden", v !== name);
+    });
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.view === name);
+    });
+    if (name === "calendar") renderCalendarAndMonth();
+    if (name === "summary") { renderSummaryChips(); renderSummary(); }
+    if (name === "card") renderCardReconcile();
+    if (name === "fixed") renderTemplates();
   }
 
   function updateCutUI(val) {
@@ -1044,13 +1642,16 @@
   }
 
   async function init() {
-    $("inBaseCat").innerHTML = CATEGORIES.filter((c) => c !== "収入")
+    $("inBaseCat").innerHTML = EXPENSE_CATEGORIES
       .map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
     const payOpts = PAY_METHODS.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
     $("inPay").innerHTML = payOpts;
     $("tplPay").innerHTML = payOpts;
     $("inDate").value = state.selectedDate;
+    $("sumStart").value = `${state.year}-${pad2(state.month)}-01`;
+    $("sumEnd").value = `${state.year}-${pad2(state.month)}-${pad2(new Date(state.year, state.month, 0).getDate())}`;
     $("apiKeyInput").value = localStorage.getItem(KEY_STORAGE) || "";
+    $("optConfirmActions").checked = shouldConfirm();
     updateCutUI(localStorage.getItem(CUT_STORAGE) || 70);
     renderItemRows([{ name: "", amount: "", category: "食品" }]);
 
@@ -1076,13 +1677,6 @@
     document.querySelectorAll(".tab-btn").forEach((b) => {
       b.addEventListener("click", () => switchView(b.dataset.view));
     });
-    document.querySelectorAll(".sum-tab").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.period = b.dataset.period;
-        document.querySelectorAll(".sum-tab").forEach((x) => x.classList.toggle("pri", x === b));
-        renderSummary();
-      });
-    });
 
     $("prevYear").addEventListener("click", () => { state.year--; renderCalendarAndMonth(); });
     $("nextYear").addEventListener("click", () => { state.year++; renderCalendarAndMonth(); });
@@ -1094,6 +1688,16 @@
     $("nextMonth").addEventListener("click", () => {
       state.month++;
       if (state.month > 12) { state.month = 1; state.year++; }
+      renderCalendarAndMonth();
+    });
+
+    $("btnDeleteAllDay").addEventListener("click", async () => {
+      const targets = state.entries.filter((e) => e.date === state.selectedDate);
+      if (!targets.length) return;
+      if (!askConfirm(`${state.selectedDate} の記録（${targets.length}グループ）をすべて削除しますか？`)) return;
+      for (const t of targets) await dbDel("entries", t.id);
+      state.entries = await dbAll("entries");
+      state.editingTarget = null;
       renderCalendarAndMonth();
     });
 
@@ -1110,8 +1714,30 @@
     });
     $("cutRange").addEventListener("input", (e) => updateCutUI(e.target.value));
     $("btnAnalyze").addEventListener("click", analyzeReceiptImage);
+    $("btnReviewCancel").addEventListener("click", () => {
+      $("reviewModal").classList.add("hidden");
+    });
+    $("btnReviewApply").addEventListener("click", applyReviewAndSave);
+
     $("btnAddItem").addEventListener("click", () => appendItemRow());
     $("btnSaveEntry").addEventListener("click", saveEntry);
+
+    $("sumStart").addEventListener("change", renderSummary);
+    $("sumEnd").addEventListener("change", renderSummary);
+    $("btnCatAll").addEventListener("click", () => {
+      state.selectedCats = new Set(EXPENSE_CATEGORIES);
+      renderSummaryChips();
+      renderSummary();
+    });
+    $("btnCatNone").addEventListener("click", () => {
+      state.selectedCats.clear();
+      renderSummaryChips();
+      renderSummary();
+    });
+
+    $("optConfirmActions").addEventListener("change", (e) => {
+      localStorage.setItem(CONFIRM_STORAGE, e.target.checked ? "1" : "0");
+    });
 
     $("btnAddTpl").addEventListener("click", async () => {
       const name = $("tplName").value.trim();

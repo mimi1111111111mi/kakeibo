@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>マイ家計簿 v2.1</title>
+<title>マイ家計簿 v2.2</title>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -18,6 +18,7 @@
     --pri-soft: #eff6ff;
     --ok: #059669;
     --danger: #dc2626;
+    --warn: #b45309;
     --radius: 12px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -254,6 +255,10 @@
     justify-content: flex-start;
     overflow: hidden;
   }
+  .cal-cell.cat-mode {
+    height: auto;
+    min-height: 64px;
+  }
   .cal-cell.empty { border: none; background: transparent; cursor: default; }
   .cal-cell.sat { background: #e0f2fe; border-color: #93c5fd; }
   .cal-cell.sun, .cal-cell.holiday { background: #ffe4e6; border-color: #fda4af; }
@@ -279,6 +284,21 @@
     color: var(--danger);
     font-weight: 700;
     margin-top: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cal-cat-list {
+    margin-top: 2px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .cal-cat-line {
+    font-size: 8px;
+    line-height: 1.15;
+    color: #991b1b;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -336,6 +356,7 @@
     gap: 6px;
     font-weight: 600;
     margin-bottom: 4px;
+    flex-wrap: wrap;
   }
   .sub-item {
     display: flex;
@@ -380,6 +401,9 @@
     color: #334155;
     margin-right: 4px;
   }
+  .badge.ok { background: #d1fae5; color: #065f46; }
+  .badge.warn { background: #fef3c7; color: #92400e; }
+  .badge.danger { background: #fee2e2; color: #991b1b; }
   .chip-wrap {
     display: flex;
     flex-wrap: wrap;
@@ -582,52 +606,8 @@
       <label for="cutRange">赤線の位置（上から <strong id="cutVal">70</strong>%・赤線より下は取り込まない）</label>
       <input type="range" id="cutRange" min="20" max="100" value="70">
       <button type="button" id="btnAnalyze" class="pri" style="width:100%;margin-top:10px;">AIで解析して内容確認</button>
-      <div class="hint">判別できない品目は自動で「その他」に入ります。値引きは直前の商品へ合算、クレジット記載は自動判定します。</div>
+      <div class="hint">商品の追加・修正は解析後の一覧画面で行えます。レシートなしの支出は上部の「✎ 手入力」を使ってください。</div>
       <div id="aiStatus"></div>
-    </div>
-
-    <div class="card">
-      <h2>レシート内容の手動入力・追加</h2>
-      <div class="row">
-        <div>
-          <label for="inDate">日付</label>
-          <input type="date" id="inDate">
-        </div>
-        <div>
-          <label for="inBaseCat">基本の品目（種別）</label>
-          <select id="inBaseCat"></select>
-        </div>
-      </div>
-      <div class="row">
-        <div>
-          <label for="inStore">店名・内容</label>
-          <input type="text" id="inStore" placeholder="例: イオン明石店">
-        </div>
-        <div>
-          <label for="inPay">支払方法</label>
-          <select id="inPay"></select>
-        </div>
-      </div>
-      <div class="row">
-        <div>
-          <label for="inTotal">合計金額（円・空欄なら品目合計）</label>
-          <input type="number" id="inTotal" inputmode="numeric" placeholder="例: 1576">
-        </div>
-        <div>
-          <label for="inType">区分メモ</label>
-          <select id="inType">
-            <option value="receipt">レシートあり</option>
-            <option value="no_receipt">レシートなし</option>
-            <option value="fixed">公共料金・固定費（毎月/隔月）</option>
-            <option value="annual">年1回引き落とし（NHK等）</option>
-          </select>
-        </div>
-      </div>
-      <label>商品一覧（1段目: 品名 / 2段目: 値段・種別）</label>
-      <div id="itemRows"></div>
-      <button type="button" id="btnSaveEntry" class="ok" style="width:100%;margin-top:8px;">端末内に保存する</button>
-      <div id="saveMsg"></div>
-      <button type="button" id="btnAddItem" class="add-wide">＋ 品名を追加</button>
     </div>
   </section>
 
@@ -658,9 +638,52 @@
 
   <section id="view-card" class="hidden">
     <div class="card">
-      <h2>カード請求突合</h2>
-      <div class="hint">利用日の記録（固定費テンプレートのカード払いを含む）から締め日・引落予定日ごとに自動集計します。</div>
-      <div id="cardBody" style="margin-top:10px;"></div>
+      <h2>カード請求突合（CSV / 明細画像 両対応）</h2>
+      <div class="hint">カードごとに既定の取得方法を切り替えつつ、CSVと明細画像スクショの両方で突合できます（金額一致・日付±3日許容）。</div>
+      <div id="cardReconcileList" style="margin-top:10px;"></div>
+      <input type="file" id="cardCsvInput" accept=".csv,text/csv" class="hidden">
+      <input type="file" id="cardImgInput" accept="image/*" class="hidden">
+      <div id="cardStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2>使用カードの登録（締め日・支払日・取得方法）</h2>
+      <div class="row">
+        <div>
+          <label for="cardName">カード名</label>
+          <input type="text" id="cardName" placeholder="例: 楽天カード">
+        </div>
+        <div>
+          <label for="cardMethod">既定の取得方法</label>
+          <select id="cardMethod">
+            <option value="image">明細画像（AI解析）</option>
+            <option value="csv">CSVファイル</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="cardCloseDay">締め日（1〜28 / 31=月末）</label>
+          <input type="number" id="cardCloseDay" min="1" max="31" value="31">
+        </div>
+        <div>
+          <label for="cardPayOffset">支払月</label>
+          <select id="cardPayOffset">
+            <option value="1">翌月払い</option>
+            <option value="2">翌々月払い</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="cardPayDay">支払日（1〜28 / 31=月末）</label>
+          <input type="number" id="cardPayDay" min="1" max="31" value="27">
+        </div>
+        <div style="display:flex;align-items:end;">
+          <button type="button" id="btnAddCard" class="pri" style="width:100%;">カードを追加</button>
+        </div>
+      </div>
+      <div id="cardMasterList" style="margin-top:10px;"></div>
     </div>
   </section>
 
@@ -709,15 +732,20 @@
 
   <section id="view-settings" class="hidden">
     <div class="card">
-      <h2>操作確認の設定</h2>
-      <label class="toggle-row" for="optConfirmActions" style="margin:0;color:var(--ink);font-size:13px;">
+      <h2>表示・操作確認の設定</h2>
+      <label for="optCalDisplay" style="margin-top:0;">カレンダーの日付マス表示</label>
+      <select id="optCalDisplay">
+        <option value="total">合計金額のみ</option>
+        <option value="category">品目ごとに表示（上位3件＋他○件・合計なし）</option>
+      </select>
+      <label class="toggle-row" for="optConfirmActions" style="margin:8px 0 0;color:var(--ink);font-size:13px;">
         <span>削除・内容変更の前に確認メッセージを表示する</span>
         <input type="checkbox" id="optConfirmActions" checked>
       </label>
     </div>
 
     <div class="card">
-      <h2>レシートAI解析の設定（Gemini API）</h2>
+      <h2>レシート・カード明細AI解析の設定（Gemini API）</h2>
       <div class="hint">キーはこの端末内だけに保存されます。解析ボタンを押したときだけ画像を送信します。</div>
       <label for="apiKeyInput">Gemini API キー</label>
       <input type="password" id="apiKeyInput" placeholder="AQ... / AIza...">
@@ -735,13 +763,13 @@
       <div id="backupMsg"></div>
     </div>
 
-    <div class="ver">バージョン: v2.1 / 作成日時: 2026-12-30 22:03 JST</div>
+    <div class="ver">バージョン: v2.2 / 作成日時: 2026-12-30 23:15 JST</div>
   </section>
 </main>
 
 <div id="aiOverlay" class="overlay hidden">
   <div class="spinner"></div>
-  <div style="font-size:16px;font-weight:700;">レシートを解析中です…</div>
+  <div style="font-size:16px;font-weight:700;">AIで解析中です…</div>
   <div id="overlayStage" style="font-size:13px;margin-top:6px;opacity:0.9;">準備中</div>
   <div id="overlayElapsed" style="font-size:12px;margin-top:4px;opacity:0.75;">0.0秒経過</div>
 </div>
@@ -793,12 +821,13 @@
 </div>
 <script>
 (() => {
-  const APP_VERSION = "v2.1";
+  const APP_VERSION = "v2.2";
   const DB_NAME = "my_kakeibo_db";
-  const DB_VER = 1;
+  const DB_VER = 2;
   const KEY_STORAGE = "kakeibo_gemini_api_key";
   const CUT_STORAGE = "kakeibo_cut_percent";
   const CONFIRM_STORAGE = "kakeibo_confirm_actions";
+  const CAL_DISPLAY_STORAGE = "kakeibo_cal_display";
   const AI_MODEL = "gemini-3.5-flash-lite";
   const API_URL = [
     "https://",
@@ -807,13 +836,28 @@
     "/v1beta/interactions"
   ].join("");
 
-  const CARD_PAY_LABEL = "クレジットカード（末締・翌27日払）";
+  const SAMPLE_CARDS = [
+    {
+      id: "card_sample_aeon",
+      name: "イオンカード",
+      closeDay: 10,
+      payOffset: 1,
+      payDay: 2,
+      method: "image"
+    },
+    {
+      id: "card_sample_main",
+      name: "メインカード",
+      closeDay: 31,
+      payOffset: 1,
+      payDay: 27,
+      method: "csv"
+    }
+  ];
+
   const CATEGORIES = [
     "食品", "日用品", "衣類", "医療", "光熱・水道",
     "通信", "交際・娯楽", "交通", "住居・固定費", "その他"
-  ];
-  const PAY_METHODS = [
-    "現金", "電子マネー", CARD_PAY_LABEL, "銀行口座引落・振込"
   ];
   const DISCOUNT_RE = /(割引|値引|クーポン|OFF|ｏｆｆ|見切|特典|\d+%引|\d+円引)/i;
   const CREDIT_RE = /(クレジット|CREDIT|カード|VISA|MASTER|JCB|AMEX|イオンカード|一括|承認番号|ｸﾚｼﾞｯﾄ|ｶｰﾄﾞ)/i;
@@ -825,8 +869,11 @@
     selectedCats: new Set(CATEGORIES),
     pendingReview: null,
     editingTarget: null,
+    activeCardIdForImport: null,
+    cardStatements: {},
     entries: [],
-    templates: []
+    templates: [],
+    cards: []
   };
 
   const $ = (id) => document.getElementById(id);
@@ -835,9 +882,40 @@
   }[m]));
   const yen = (n) => "¥" + Number(n || 0).toLocaleString("ja-JP");
   const pad2 = (n) => String(n).padStart(2, "0");
-  const isCardPay = (p) => String(p || "").includes("クレジットカード");
   const shouldConfirm = () => localStorage.getItem(CONFIRM_STORAGE) !== "0";
   const askConfirm = (msg) => (shouldConfirm() ? window.confirm(msg) : true);
+  const getCalDisplayMode = () => localStorage.getItem(CAL_DISPLAY_STORAGE) === "category" ? "category" : "total";
+
+  function dayLabel(d) {
+    return Number(d) >= 29 ? "末日" : `${Number(d)}日`;
+  }
+
+  function cardPayLabel(card) {
+    const offsetStr = Number(card.payOffset) === 2 ? "翌々月" : "翌月";
+    return `${card.name}（${dayLabel(card.closeDay)}締・${offsetStr}${dayLabel(card.payDay)}払）`;
+  }
+
+  function getPayMethods() {
+    const cardLabels = state.cards.map(cardPayLabel);
+    return ["現金", "電子マネー", ...cardLabels, "銀行口座引落・振込"];
+  }
+
+  function findCardByPay(payStr) {
+    const s = String(payStr || "");
+    for (const c of state.cards) {
+      if (s === cardPayLabel(c) || s.startsWith(c.name + "（") || s === c.name) {
+        return c;
+      }
+    }
+    if (s.includes("クレジットカード") && state.cards.length > 0) {
+      return state.cards[0];
+    }
+    return null;
+  }
+
+  function isCardPay(p) {
+    return findCardByPay(p) !== null || String(p || "").includes("クレジットカード");
+  }
 
   function normalizeCategory(c) {
     if (!c) return "食品";
@@ -915,6 +993,9 @@
         if (!db.objectStoreNames.contains("templates")) {
           db.createObjectStore("templates", { keyPath: "id" });
         }
+        if (!db.objectStoreNames.contains("cards")) {
+          db.createObjectStore("cards", { keyPath: "id" });
+        }
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -951,6 +1032,14 @@
     });
   }
 
+  function refreshPaySelects() {
+    const opts = getPayMethods()
+      .map((p) => `<option value="${esc(p)}">${esc(p)}</option>`)
+      .join("");
+    if ($("mPay")) $("mPay").innerHTML = opts;
+    if ($("tplPay")) $("tplPay").innerHTML = opts;
+  }
+
   function clearReceiptImage() {
     $("receiptFile").value = "";
     const img = $("receiptPreview");
@@ -958,11 +1047,10 @@
     $("previewWrap").classList.add("hidden");
   }
 
-  function buildReceiptBase64(img, cutPercent) {
+  function buildReceiptBase64(img, cutPercent, maxWidth = 960, quality = 0.72) {
     const natW = img.naturalWidth || img.width;
     const natH = img.naturalHeight || img.height;
     const cropH = Math.max(1, Math.round(natH * (cutPercent / 100)));
-    const maxWidth = 960;
     const scale = Math.min(1, maxWidth / natW);
     const w = Math.max(1, Math.round(natW * scale));
     const h = Math.max(1, Math.round(cropH * scale));
@@ -976,27 +1064,11 @@
     ctx.filter = "grayscale(100%) contrast(1.25)";
     ctx.drawImage(img, 0, 0, natW, cropH, 0, 0, w, h);
 
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+    const dataUrl = canvas.toDataURL("image/jpeg", quality);
     return dataUrl.split(",")[1];
   }
 
-  function mergeDiscountItems(items) {
-    const merged = [];
-    for (const it of items) {
-      let amt = Number(it.amount || 0);
-      const isDiscount = amt < 0 || DISCOUNT_RE.test(it.name || "");
-      if (isDiscount && amt > 0) amt = -amt;
-
-      if (isDiscount && merged.length > 0) {
-        merged[merged.length - 1].amount += amt;
-      } else {
-        merged.push({ ...it, amount: amt });
-      }
-    }
-    return merged;
-  }
-
-  function extractReceiptPayload(data) {
+  function extractTextFromGeminiResponse(data) {
     let text = "";
     if (Array.isArray(data?.steps)) {
       const chunks = [];
@@ -1023,10 +1095,30 @@
         .join("\n")
         .trim();
     }
+    return text;
+  }
+
+  function mergeDiscountItems(items) {
+    const merged = [];
+    for (const it of items) {
+      let amt = Number(it.amount || 0);
+      const isDiscount = amt < 0 || DISCOUNT_RE.test(it.name || "");
+      if (isDiscount && amt > 0) amt = -amt;
+
+      if (isDiscount && merged.length > 0) {
+        merged[merged.length - 1].amount += amt;
+      } else {
+        merged.push({ ...it, amount: amt });
+      }
+    }
+    return merged;
+  }
+
+  function extractReceiptPayload(data) {
+    const text = extractTextFromGeminiResponse(data);
     if (!text) {
       throw new Error("応答からテキストを抽出できませんでした");
     }
-
     const cleaned = text
       .replace(/^```(?:json)?\s*/i, "")
       .replace(/\s*```$/, "")
@@ -1042,14 +1134,19 @@
     const date = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : state.selectedDate;
     const store = String(raw.s || raw.store || "レシート");
     const rawItems = Array.isArray(raw.i) ? raw.i : (Array.isArray(raw.items) ? raw.items : []);
+    const allText = `${cleaned} ${store} ${rawItems.map((it) => it.n ?? it.name ?? "").join(" ")}`;
     const isCredit =
       raw.p === 1 ||
       raw.p === "1" ||
       raw.p === true ||
-      CREDIT_RE.test(cleaned) ||
-      CREDIT_RE.test(store) ||
-      rawItems.some((it) => CREDIT_RE.test(String(it.n ?? it.name ?? "")));
-    const pay = isCredit ? CARD_PAY_LABEL : ($("inPay").value || PAY_METHODS[0]);
+      CREDIT_RE.test(allText);
+
+    let defaultPay = "現金";
+    if (isCredit && state.cards.length > 0) {
+      const aeonCard = state.cards.find((c) => c.name.includes("イオン"));
+      const picked = (/イオンカード|AEON/i.test(allText) && aeonCard) ? aeonCard : state.cards[0];
+      defaultPay = cardPayLabel(picked);
+    }
 
     const items = mergeDiscountItems(
       rawItems
@@ -1065,7 +1162,7 @@
       ? Number(totalRaw)
       : items.reduce((a, b) => a + Number(b.amount || 0), 0);
 
-    return { date, store, pay, total, items };
+    return { date, store, pay: defaultPay, total, items };
   }
   function showAiOverlay(stageText, startMs) {
     $("overlayStage").textContent = stageText;
@@ -1102,7 +1199,7 @@
     }, 100);
 
     try {
-      const base64 = buildReceiptBase64(img, cut);
+      const base64 = buildReceiptBase64(img, cut, 960, 0.72);
       const prompt = [
         "1行JSONのみ返す。説明・改行不要。",
         '{"d":"YYYY-MM-DD","s":"店名","t":税込合計整数,"p":1,"i":[{"n":"品名","a":整数,"c":"種別"}]}',
@@ -1193,7 +1290,7 @@
   function openReviewModal() {
     const p = state.pendingReview;
     if (!p) return;
-    const payOpts = PAY_METHODS.map((m) =>
+    const payOpts = getPayMethods().map((m) =>
       `<option value="${esc(m)}"${m === p.pay ? " selected" : ""}>${esc(m)}</option>`
     ).join("");
     const cards = p.items.map((it, idx) => {
@@ -1279,7 +1376,7 @@
     syncReviewHeaderFromDom();
     const date = p.date || state.selectedDate;
     const store = String(p.store || "").trim() || "レシート";
-    const pay = p.pay || PAY_METHODS[0];
+    const pay = p.pay || getPayMethods()[0];
     const items = p.items
       .filter((it) => String(it.name || "").trim() !== "" || (it.amount !== "" && it.amount !== null && it.amount !== undefined))
       .map((it) => ({
@@ -1309,7 +1406,6 @@
       state.year = y;
       state.month = m;
       state.selectedDate = date;
-      $("inDate").value = date;
     }
 
     state.pendingReview = null;
@@ -1374,9 +1470,11 @@
       return `<div class="cal-dow${cls}">${d}</div>`;
     }).join("");
 
+    const calMode = getCalDisplayMode();
     const holidays = getJapanHolidaysForYear(state.year);
     const monthRows = getMonthEntriesWithTemplates(state.year, state.month);
     const byDate = {};
+    const byDateCat = {};
     let totalExp = 0;
     let totalCash = 0;
     let totalCard = 0;
@@ -1384,6 +1482,14 @@
     for (const e of monthRows) {
       const amt = effectiveTotal(e);
       byDate[e.date] = (byDate[e.date] || 0) + amt;
+      if (!byDateCat[e.date]) byDateCat[e.date] = {};
+      const items = (Array.isArray(e.items) && e.items.length)
+        ? e.items
+        : [{ category: "その他", amount: amt }];
+      for (const it of items) {
+        const c = normalizeCategory(it.category);
+        byDateCat[e.date][c] = (byDateCat[e.date][c] || 0) + Number(it.amount || 0);
+      }
       totalExp += amt;
       if (isCardPay(e.pay)) totalCard += amt;
       else totalCash += amt;
@@ -1406,16 +1512,38 @@
       const exp = byDate[dStr] || 0;
       const cls = [
         "cal-cell",
+        calMode === "category" ? "cat-mode" : "",
         dow === 0 ? "sun" : (dow === 6 ? "sat" : ""),
         holName ? "holiday" : "",
         dStr === state.selectedDate ? "sel" : ""
       ].filter(Boolean).join(" ");
 
+      let bodyHtml = "";
+      if (calMode === "category") {
+        const entries = Object.entries(byDateCat[dStr] || {})
+          .filter(([, v]) => v !== 0)
+          .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+        if (entries.length) {
+          const top3 = entries.slice(0, 3);
+          const rest = entries.slice(3);
+          const lines = top3.map(([c, v]) =>
+            `<div class="cal-cat-line">${esc(c)} -${Number(v).toLocaleString("ja-JP")}</div>`
+          );
+          if (rest.length > 0) {
+            const restSum = rest.reduce((a, [, v]) => a + Number(v), 0);
+            lines.push(`<div class="cal-cat-line">他${rest.length}件 -${restSum.toLocaleString("ja-JP")}</div>`);
+          }
+          bodyHtml = `<div class="cal-cat-list">${lines.join("")}</div>`;
+        }
+      } else if (exp) {
+        bodyHtml = `<div class="cal-amt">-${exp.toLocaleString("ja-JP")}</div>`;
+      }
+
       cells.push(
         `<div class="${cls}" data-date="${dStr}">` +
         `<div class="cal-day">${d}</div>` +
         (holName ? `<div class="cal-hol">${esc(holName)}</div>` : "") +
-        (exp ? `<div class="cal-amt">-${exp.toLocaleString("ja-JP")}</div>` : "") +
+        bodyHtml +
         `</div>`
       );
     }
@@ -1424,7 +1552,6 @@
       el.addEventListener("click", () => {
         state.selectedDate = el.dataset.date;
         state.editingTarget = null;
-        $("inDate").value = state.selectedDate;
         renderCalendarAndMonth();
       });
     });
@@ -1590,21 +1717,15 @@
     return card;
   }
 
-  function renderItemRows(items) {
-    const wrap = $("itemRows");
-    wrap.innerHTML = "";
-    const defCat = $("inBaseCat").value || "食品";
-    items.forEach((it) => appendItemCardTo(wrap, defCat, it));
-  }
-
   function openManualModal() {
+    refreshPaySelects();
     $("mDate").value = state.selectedDate;
-    $("mBaseCat").value = $("inBaseCat").value || "食品";
+    $("mBaseCat").value = "食品";
     $("mStore").value = "";
-    $("mPay").value = $("inPay").value || PAY_METHODS[0];
+    $("mPay").value = getPayMethods()[0];
     const wrap = $("manualItemRows");
     wrap.innerHTML = "";
-    appendItemCardTo(wrap, $("mBaseCat").value || "食品");
+    appendItemCardTo(wrap, "食品");
     $("manualModal").classList.remove("hidden");
   }
 
@@ -1612,7 +1733,7 @@
     const date = $("mDate").value || state.selectedDate;
     const baseCat = $("mBaseCat").value || "食品";
     const store = $("mStore").value.trim() || baseCat;
-    const pay = $("mPay").value || PAY_METHODS[0];
+    const pay = $("mPay").value || getPayMethods()[0];
     const items = [];
     $("manualItemRows").querySelectorAll(".item-card").forEach((c) => {
       const name = c.querySelector(".it-name").value.trim();
@@ -1640,56 +1761,8 @@
       state.year = y;
       state.month = m;
       state.selectedDate = date;
-      $("inDate").value = date;
     }
     $("manualModal").classList.add("hidden");
-    switchView("calendar");
-  }
-
-  async function saveEntry() {
-    const date = $("inDate").value || state.selectedDate;
-    const baseCat = $("inBaseCat").value || "食品";
-    const store = $("inStore").value.trim() || baseCat;
-    const pay = $("inPay").value;
-    const type = $("inType").value;
-    const totalVal = $("inTotal").value.trim();
-
-    const items = [];
-    $("itemRows").querySelectorAll(".item-card").forEach((r) => {
-      const name = r.querySelector(".it-name").value.trim();
-      const amtStr = r.querySelector(".it-amt").value.trim();
-      const cat = normalizeCategory(r.querySelector(".it-cat").value);
-      if (name || amtStr !== "") {
-        items.push({ name: name || store, amount: Number(amtStr || 0), category: cat });
-      }
-    });
-
-    const total = totalVal !== ""
-      ? Number(totalVal)
-      : items.reduce((acc, it) => acc + Number(it.amount || 0), 0);
-
-    const entry = {
-      id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      date,
-      store,
-      pay,
-      type,
-      total,
-      items: items.length ? items : [{ name: store, amount: total, category: baseCat }]
-    };
-
-    await dbPut("entries", entry);
-    state.entries = await dbAll("entries");
-    const [y, m] = date.split("-").map(Number);
-    if (y && m) {
-      state.year = y;
-      state.month = m;
-      state.selectedDate = date;
-    }
-    $("saveMsg").innerHTML = `<div class="okmsg">保存しました（${esc(date)} / ${yen(total)}）。</div>`;
-    $("inStore").value = "";
-    $("inTotal").value = "";
-    renderItemRows([{ name: "", amount: "", category: baseCat }]);
     switchView("calendar");
   }
 
@@ -1785,30 +1858,277 @@
       `</div>${catHtml}${detailHtml}`;
   }
 
-  function renderCardReconcile() {
-    const buckets = {};
-    for (let m = 1; m <= 12; m++) {
-      const rows = getMonthEntriesWithTemplates(state.year, m)
-        .filter((e) => e.type !== "income" && isCardPay(e.pay));
-      if (!rows.length) continue;
-      const payYear = m === 12 ? state.year + 1 : state.year;
-      const payMonth = m === 12 ? 1 : m + 1;
-      const key = `${state.year}年${m}月利用（末締 → ${payYear}年${payMonth}月27日引落予定）`;
-      buckets[key] = rows;
+  function clampedDate(year, month, dayNum) {
+    const last = new Date(year, month, 0).getDate();
+    const d = Math.min(last, Math.max(1, Number(dayNum) || 1));
+    return `${year}-${pad2(month)}-${pad2(d)}`;
+  }
+
+  function addMonths(year, month, delta) {
+    const total = (year * 12 + (month - 1)) + delta;
+    return { year: Math.floor(total / 12), month: (total % 12) + 1 };
+  }
+
+  function getCardBillingCycle(card, refYear, refMonth) {
+    const closeStr = clampedDate(refYear, refMonth, card.closeDay);
+    const prev = addMonths(refYear, refMonth, -1);
+    const prevClose = new Date(clampedDate(prev.year, prev.month, card.closeDay) + "T00:00:00");
+    prevClose.setDate(prevClose.getDate() + 1);
+    const startStr = `${prevClose.getFullYear()}-${pad2(prevClose.getMonth() + 1)}-${pad2(prevClose.getDate())}`;
+    const payYm = addMonths(refYear, refMonth, Number(card.payOffset) || 1);
+    const payStr = clampedDate(payYm.year, payYm.month, card.payDay);
+    return { startStr, endStr: closeStr, payStr };
+  }
+  function parseCardCsvText(text) {
+    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const results = [];
+    for (const line of lines) {
+      const cols = line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((c) => c.replace(/^"|"$/g, "").trim());
+      if (cols.length < 2) continue;
+      let dateStr = "";
+      let storeStr = "";
+      let amtNum = NaN;
+      for (const col of cols) {
+        const dm = col.match(/(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
+        if (dm && !dateStr) {
+          dateStr = `${dm[1]}-${pad2(dm[2])}-${pad2(dm[3])}`;
+          continue;
+        }
+        const cleanedAmt = col.replace(/[¥￥,\s円]/g, "");
+        if (/^-?\d+$/.test(cleanedAmt) && Math.abs(Number(cleanedAmt)) > 0 && Number.isNaN(amtNum)) {
+          amtNum = Math.abs(Number(cleanedAmt));
+          continue;
+        }
+        if (col && !storeStr && !/^(利用日|日付|金額|合計|支払|回数|区分)$/.test(col)) {
+          storeStr = col;
+        }
+      }
+      if (dateStr && !Number.isNaN(amtNum)) {
+        results.push({ date: dateStr, store: storeStr || "カード利用", amount: amtNum });
+      }
     }
-    const keys = Object.keys(buckets);
-    if (!keys.length) {
-      $("cardBody").innerHTML = `<div class="hint">${state.year}年のクレジットカード利用はまだありません。</div>`;
+    return results;
+  }
+
+  async function parseCardStatementImage(file) {
+    const apiKey = (localStorage.getItem(KEY_STORAGE) || "").trim();
+    if (!apiKey) {
+      throw new Error("先に「設定」タブで Gemini API キーを保存してください。");
+    }
+    const dataUrl = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("画像の読み込みに失敗しました"));
+      im.src = dataUrl;
+    });
+    const base64 = buildReceiptBase64(img, 100, 1100, 0.78);
+    const prompt = [
+      "カード利用明細画像から1行JSON配列のみ返す。説明・改行不要。",
+      '[{"d":"YYYY-MM-DD","s":"利用店名","a":金額整数}]'
+    ].join("");
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
+      },
+      body: JSON.stringify({
+        model: AI_MODEL,
+        store: false,
+        generation_config: { thinking_level: "minimal", max_output_tokens: 2048 },
+        input: [
+          { type: "text", text: prompt },
+          { type: "image", mime_type: "image/jpeg", data: base64 }
+        ]
+      })
+    });
+    const rawText = await res.text();
+    let data = null;
+    try { data = JSON.parse(rawText); } catch (_) {}
+    if (!res.ok || !data) {
+      throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    }
+    const text = extractTextFromGeminiResponse(data)
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "")
+      .trim();
+    const s = text.indexOf("[");
+    const e = text.lastIndexOf("]");
+    if (s === -1 || e === -1 || e < s) {
+      throw new Error("明細行のJSON配列を抽出できませんでした");
+    }
+    const arr = JSON.parse(text.slice(s, e + 1));
+    return arr
+      .map((x) => ({
+        date: /^\d{4}-\d{2}-\d{2}$/.test(x.d || "") ? x.d : state.selectedDate,
+        store: String(x.s || "カード利用").trim(),
+        amount: Math.abs(Number(x.a || 0))
+      }))
+      .filter((x) => x.amount > 0);
+  }
+
+  function dateDiffDays(a, b) {
+    const da = new Date(a + "T00:00:00").getTime();
+    const db = new Date(b + "T00:00:00").getTime();
+    return Math.round(Math.abs(da - db) / 86400000);
+  }
+
+  function renderCardReconcile() {
+    const wrap = $("cardReconcileList");
+    if (!state.cards.length) {
+      wrap.innerHTML = `<div class="hint">下のフォームから使用カードを登録してください。</div>`;
+      renderCardMasterList();
       return;
     }
-    $("cardBody").innerHTML = keys.map((k) => {
-      const rows = buckets[k];
-      const tot = rows.reduce((acc, r) => acc + effectiveTotal(r), 0);
-      const lines = rows.map((r) =>
-        `<div class="sub-item"><span>${esc(r.date)} ${esc(r.store)}</span><span>${yen(effectiveTotal(r))}</span></div>`
-      ).join("");
-      return `<div class="group-card"><div class="group-head"><span>${esc(k)}</span><span>${yen(tot)}</span></div>${lines}</div>`;
+
+    wrap.innerHTML = state.cards.map((card) => {
+      const cyc = getCardBillingCycle(card, state.year, state.month);
+      const bookRows = collectEntriesInRange(cyc.startStr, cyc.endStr).filter((e) => {
+        if (e.type === "income" || !isCardPay(e.pay)) return false;
+        const matchedCard = findCardByPay(e.pay);
+        return matchedCard && matchedCard.id === card.id;
+      });
+      const bookSum = bookRows.reduce((a, r) => a + effectiveTotal(r), 0);
+      const stmts = state.cardStatements[card.id] || null;
+      const defaultIsCsv = card.method === "csv";
+      const primaryBtn = defaultIsCsv
+        ? `<button type="button" class="sm pri btn-card-csv" data-cid="${esc(card.id)}">CSV取込（既定）</button>`
+        : `<button type="button" class="sm pri btn-card-img" data-cid="${esc(card.id)}">明細画像AI取込（既定）</button>`;
+      const subBtn = defaultIsCsv
+        ? `<button type="button" class="sm btn-card-img" data-cid="${esc(card.id)}">明細画像AI取込</button>`
+        : `<button type="button" class="sm btn-card-csv" data-cid="${esc(card.id)}">CSV取込</button>`;
+
+      let bodyHtml = "";
+      if (stmts && stmts.length) {
+        const usedBook = new Set();
+        const matched = [];
+        const stmtOnly = [];
+        for (const st of stmts) {
+          const hit = bookRows.find((b) =>
+            !usedBook.has(b.id) &&
+            effectiveTotal(b) === st.amount &&
+            dateDiffDays(b.date, st.date) <= 3
+          );
+          if (hit) {
+            usedBook.add(hit.id);
+            matched.push({ st, hit });
+          } else {
+            stmtOnly.push(st);
+          }
+        }
+        const bookOnly = bookRows.filter((b) => !usedBook.has(b.id));
+        const stmtSum = stmts.reduce((a, b) => a + b.amount, 0);
+
+        bodyHtml +=
+          `<div class="hint">明細合計: <strong>${yen(stmtSum)}</strong> / 家計簿合計: <strong>${yen(bookSum)}</strong></div>` +
+          matched.map((m) =>
+            `<div class="sub-item"><span><span class="badge ok">一致</span>${esc(m.st.date)} ${esc(m.st.store)}</span><strong>${yen(m.st.amount)}</strong></div>`
+          ).join("") +
+          stmtOnly.map((s) =>
+            `<div class="sub-item">` +
+            `<span><span class="badge warn">未登録</span>${esc(s.date)} ${esc(s.store)}</span>` +
+            `<span class="sub-right"><strong>${yen(s.amount)}</strong>` +
+            `<button type="button" class="sm ok btn-add-missing" data-cid="${esc(card.id)}" data-date="${esc(s.date)}" data-store="${esc(s.store)}" data-amt="${s.amount}">家計簿へ追加</button></span></div>`
+          ).join("") +
+          bookOnly.map((b) =>
+            `<div class="sub-item"><span><span class="badge danger">明細未反映</span>${esc(b.date)} ${esc(b.store)}</span><strong>${yen(effectiveTotal(b))}</strong></div>`
+          ).join("");
+      } else {
+        bodyHtml = bookRows.length
+          ? bookRows.map((r) =>
+              `<div class="sub-item"><span>${esc(r.date)} ${esc(r.store)}</span><span>${yen(effectiveTotal(r))}</span></div>`
+            ).join("")
+          : `<div class="hint">この締め期間のカード利用記録はありません。</div>`;
+      }
+
+      return (
+        `<div class="group-card">` +
+        `<div class="group-head">` +
+        `<span>${esc(card.name)}</span>` +
+        `<span>${yen(bookSum)}</span>` +
+        `</div>` +
+        `<div class="hint">対象: ${esc(cyc.startStr)} 〜 ${esc(cyc.endStr)} / 引落予定: <strong>${esc(cyc.payStr)}</strong></div>` +
+        `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">${primaryBtn}${subBtn}</div>` +
+        `${bodyHtml}</div>`
+      );
     }).join("");
+
+    wrap.querySelectorAll(".btn-card-csv").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeCardIdForImport = btn.dataset.cid;
+        $("cardCsvInput").value = "";
+        $("cardCsvInput").click();
+      });
+    });
+    wrap.querySelectorAll(".btn-card-img").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeCardIdForImport = btn.dataset.cid;
+        $("cardImgInput").value = "";
+        $("cardImgInput").click();
+      });
+    });
+    wrap.querySelectorAll(".btn-add-missing").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const card = state.cards.find((c) => c.id === btn.dataset.cid);
+        const date = btn.dataset.date;
+        const store = btn.dataset.store;
+        const amt = Number(btn.dataset.amt || 0);
+        const pay = card ? cardPayLabel(card) : getPayMethods()[0];
+        await dbPut("entries", {
+          id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          date,
+          store,
+          pay,
+          type: "no_receipt",
+          total: amt,
+          items: [{ name: store, amount: amt, category: "その他" }]
+        });
+        state.entries = await dbAll("entries");
+        renderCardReconcile();
+      });
+    });
+
+    renderCardMasterList();
+  }
+
+  function renderCardMasterList() {
+    $("cardMasterList").innerHTML = state.cards.map((c) => {
+      const mLabel = c.method === "csv" ? "CSV" : "明細画像AI";
+      return (
+        `<div class="sub-item">` +
+        `<span><strong>${esc(c.name)}</strong>（${dayLabel(c.closeDay)}締・${Number(c.payOffset) === 2 ? "翌々月" : "翌月"}${dayLabel(c.payDay)}払 / 既定: ${mLabel}）</span>` +
+        `<span class="sub-right">` +
+        `<button type="button" class="sm btn-toggle-card-method" data-cid="${esc(c.id)}">既定切替</button>` +
+        `<button type="button" class="sm danger btn-del-card" data-cid="${esc(c.id)}">削除</button>` +
+        `</span></div>`
+      );
+    }).join("");
+
+    $("cardMasterList").querySelectorAll(".btn-toggle-card-method").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const c = state.cards.find((x) => x.id === b.dataset.cid);
+        if (!c) return;
+        c.method = c.method === "csv" ? "image" : "csv";
+        await dbPut("cards", c);
+        state.cards = await dbAll("cards");
+        renderCardReconcile();
+      });
+    });
+    $("cardMasterList").querySelectorAll(".btn-del-card").forEach((b) => {
+      b.addEventListener("click", async () => {
+        if (!askConfirm("このカード登録を削除しますか？")) return;
+        await dbDel("cards", b.dataset.cid);
+        state.cards = await dbAll("cards");
+        refreshPaySelects();
+        renderCardReconcile();
+      });
+    });
   }
 
   function renderTemplates() {
@@ -1843,7 +2163,7 @@
     if (name === "calendar") renderCalendarAndMonth();
     if (name === "summary") { renderSummaryChips(); renderSummary(); }
     if (name === "card") renderCardReconcile();
-    if (name === "fixed") renderTemplates();
+    if (name === "fixed") { refreshPaySelects(); renderTemplates(); }
   }
 
   function updateCutUI(val) {
@@ -1856,20 +2176,16 @@
   }
 
   async function init() {
+    state.cards = SAMPLE_CARDS.map((c) => ({ ...c }));
     const catOpts = CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-    const payOpts = PAY_METHODS.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
-    $("inBaseCat").innerHTML = catOpts;
     $("mBaseCat").innerHTML = catOpts;
-    $("inPay").innerHTML = payOpts;
-    $("mPay").innerHTML = payOpts;
-    $("tplPay").innerHTML = payOpts;
-    $("inDate").value = state.selectedDate;
+    refreshPaySelects();
     $("sumStart").value = `${state.year}-${pad2(state.month)}-01`;
     $("sumEnd").value = `${state.year}-${pad2(state.month)}-${pad2(new Date(state.year, state.month, 0).getDate())}`;
     $("apiKeyInput").value = localStorage.getItem(KEY_STORAGE) || "";
     $("optConfirmActions").checked = shouldConfirm();
+    $("optCalDisplay").value = getCalDisplayMode();
     updateCutUI(localStorage.getItem(CUT_STORAGE) || 70);
-    renderItemRows([{ name: "", amount: "", category: "食品" }]);
 
     renderCalendarAndMonth();
 
@@ -1938,12 +2254,6 @@
     });
     $("btnReviewApply").addEventListener("click", applyReviewAndSave);
 
-    $("btnAddItem").addEventListener("click", () => {
-      const card = appendItemCardTo($("itemRows"), $("inBaseCat").value || "食品");
-      card.querySelector(".it-name").focus();
-    });
-    $("btnSaveEntry").addEventListener("click", saveEntry);
-
     $("sumStart").addEventListener("change", renderSummary);
     $("sumEnd").addEventListener("change", renderSummary);
     $("btnCatAll").addEventListener("click", () => {
@@ -1957,6 +2267,68 @@
       renderSummary();
     });
 
+    $("btnAddCard").addEventListener("click", async () => {
+      const name = $("cardName").value.trim();
+      if (!name) return;
+      await dbPut("cards", {
+        id: `card_${Date.now()}`,
+        name,
+        closeDay: Math.min(31, Math.max(1, Number($("cardCloseDay").value || 31))),
+        payOffset: Number($("cardPayOffset").value || 1),
+        payDay: Math.min(31, Math.max(1, Number($("cardPayDay").value || 27))),
+        method: $("cardMethod").value
+      });
+      $("cardName").value = "";
+      state.cards = await dbAll("cards");
+      refreshPaySelects();
+      renderCardReconcile();
+    });
+
+    $("cardCsvInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const cid = state.activeCardIdForImport;
+      if (!file || !cid) return;
+      try {
+        const buf = await file.arrayBuffer();
+        let text = new TextDecoder("utf-8").decode(buf);
+        if (text.includes("\uFFFD")) {
+          text = new TextDecoder("shift-jis").decode(buf);
+        }
+        const parsed = parseCardCsvText(text);
+        state.cardStatements[cid] = parsed;
+        $("cardStatus").innerHTML = `<div class="okmsg">CSVから ${parsed.length}件 の明細を読み込みました。</div>`;
+        renderCardReconcile();
+      } catch (err) {
+        $("cardStatus").innerHTML = `<div class="err">CSV読込エラー: ${esc(err?.message || err)}</div>`;
+      }
+    });
+
+    $("cardImgInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const cid = state.activeCardIdForImport;
+      if (!file || !cid) return;
+      const t0 = performance.now();
+      showAiOverlay("カード明細画像を解析しています…", t0);
+      const timer = setInterval(() => {
+        $("overlayElapsed").textContent = `${((performance.now() - t0) / 1000).toFixed(1)}秒経過`;
+      }, 100);
+      try {
+        const parsed = await parseCardStatementImage(file);
+        state.cardStatements[cid] = parsed;
+        $("cardStatus").innerHTML = `<div class="okmsg">明細画像から ${parsed.length}件 の明細を読み込みました。</div>`;
+        renderCardReconcile();
+      } catch (err) {
+        $("cardStatus").innerHTML = `<div class="err">明細画像エラー: ${esc(err?.message || err)}</div>`;
+      } finally {
+        clearInterval(timer);
+        hideAiOverlay();
+      }
+    });
+
+    $("optCalDisplay").addEventListener("change", (e) => {
+      localStorage.setItem(CAL_DISPLAY_STORAGE, e.target.value);
+      renderCalendarAndMonth();
+    });
     $("optConfirmActions").addEventListener("change", (e) => {
       localStorage.setItem(CONFIRM_STORAGE, e.target.checked ? "1" : "0");
     });
@@ -1990,7 +2362,8 @@
         version: APP_VERSION,
         exportedAt: new Date().toISOString(),
         entries: state.entries,
-        templates: state.templates
+        templates: state.templates,
+        cards: state.cards
       }, null, 2);
       const blob = new Blob([payload], { type: "application/json" });
       const a = document.createElement("a");
@@ -2008,8 +2381,12 @@
         const data = JSON.parse(await file.text());
         for (const item of data.entries || []) await dbPut("entries", item);
         for (const tpl of data.templates || []) await dbPut("templates", tpl);
+        for (const crd of data.cards || []) await dbPut("cards", crd);
         state.entries = await dbAll("entries");
         state.templates = await dbAll("templates");
+        const loadedCards = await dbAll("cards");
+        if (loadedCards.length) state.cards = loadedCards;
+        refreshPaySelects();
         renderCalendarAndMonth();
         renderTemplates();
         $("backupMsg").innerHTML = `<div class="okmsg">バックアップを復元しました。</div>`;
@@ -2019,8 +2396,16 @@
     });
 
     try {
+      const savedCards = await dbAll("cards");
+      if (!savedCards.length) {
+        for (const sc of SAMPLE_CARDS) await dbPut("cards", sc);
+        state.cards = SAMPLE_CARDS.map((c) => ({ ...c }));
+      } else {
+        state.cards = savedCards;
+      }
       state.entries = await dbAll("entries");
       state.templates = await dbAll("templates");
+      refreshPaySelects();
       renderCalendarAndMonth();
     } catch (err) {
       $("dayGroups").innerHTML = `<div class="err">DB読込エラー: ${esc(err?.message || err)}</div>`;

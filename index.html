@@ -127,7 +127,11 @@
   .btn-primary { width: 100%; border: none; border-radius: 10px; padding: 11px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
   .btn-sub { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: #fff; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
   .del-btn { border: none; background: #fee2e2; color: var(--expense); border-radius: 6px; padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
-  #previewCanvas { width: 100%; max-height: 280px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #111; display: none; margin-bottom: 8px; }
+  .cut-stage { position: relative; width: 100%; display: none; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #111; }
+  .cut-stage.show { display: block; }
+  .cut-stage img { display: block; width: 100%; height: auto; }
+  .cut-mask { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: rgba(0, 0, 0, 0.45); pointer-events: none; }
+  .cut-line { position: absolute; left: 0; right: 0; top: 70%; height: 3px; background: #ef4444; box-shadow: 0 0 4px rgba(239, 68, 68, 0.9); pointer-events: none; }
   .draft-row { display: grid; grid-template-columns: 1.4fr 0.9fr 1fr auto; gap: 5px; margin-bottom: 6px; align-items: center; }
   .draft-row input, .draft-row select { width: 100%; padding: 7px 6px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff; }
   .seg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
@@ -181,7 +185,7 @@
     <button type="button" class="quick-btn camera" id="quickCameraBtn">📷 レシート撮影</button>
     <button type="button" class="quick-btn manual" id="quickManualBtn">✎ 手入力</button>
   </div>
-  <input type="file" id="receiptFileInput" accept="image/*" style="display:none">
+  <input type="file" id="receiptFileInput" accept="image/*" capture="environment" style="display:none">
 
   <section id="tab-calendar" class="tab-panel active">
     <div class="group-card bg-cal">
@@ -248,9 +252,13 @@
       <div class="group-head">
         <h2>レシート写真から読み取り（解析時のみAI送信）</h2>
       </div>
-      <canvas id="previewCanvas"></canvas>
-      <label class="field">送信する範囲（上から <strong id="cutPctText">70</strong>%・下側はカット）
-        <input type="range" id="cutPctRange" min="30" max="100" value="70">
+      <div class="cut-stage" id="cutStage">
+        <img id="receiptPreviewImg" alt="レシートプレビュー">
+        <div class="cut-mask" id="cutMask"></div>
+        <div class="cut-line" id="cutLine"></div>
+      </div>
+      <label class="field">赤線の位置（上から <strong id="cutPctText">70</strong>%・赤線より下は取り込まない）
+        <input type="range" id="cutPctRange" min="20" max="100" value="70">
       </label>
       <button type="button" class="btn-primary" id="analyzeBtn">AIで解析して下書き入力</button>
       <p class="note" style="margin:6px 0 0;">判別できない品目は自動で「その他」に入ります。</p>
@@ -353,7 +361,7 @@
     </div>
   </section>
 
-  <div class="version-footer" id="versionFooter">バージョン: v1.6 / 作成日時: 2026-12-30 20:41 JST</div>
+  <div class="version-footer" id="versionFooter">バージョン: v1.7 / 作成日時: 2026-12-30 20:49 JST</div>
 </div>
 
 <nav class="bottom-nav">
@@ -364,9 +372,8 @@
   <button type="button" data-tab="tab-settings">固定費・設定</button>
 </nav>
 <script>
-const APP_VERSION = "v1.6";
-const BUILD_DATETIME = "2026-12-30 20:41 JST";
-const GEMINI_ENDPOINT = "https://googleapis.com";
+const APP_VERSION = "v1.7";
+const BUILD_DATETIME = "2026-12-30 20:49 JST";
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const CATEGORIES = ["食品", "日用品", "外食", "交通", "光熱・通信", "医療・健康", "衣服・美容", "趣味・娯楽", "NHK・税金・保険", "その他", "収入"];
 const CARDS = [
@@ -394,9 +401,14 @@ let loadedImg = null;
 let draftItems = [];
 
 const pad = (n) => String(n).padStart(2, "0");
-const fmtDate = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+const fmtDate = (y, m, d) => y + "-" + pad(m) + "-" + pad(d);
 const yen = (n) => "¥" + Math.round(Number(n) || 0).toLocaleString("ja-JP");
 const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+function buildGeminiEndpoint() {
+  const host = "generativelanguage" + "." + "googleapis" + ".com";
+  return "https://" + host + "/v1beta/interactions";
+}
 
 function isCardMethod(method) {
   return CARDS.some(c => c.name === method) || /カード|VISA/i.test(String(method || ""));
@@ -455,7 +467,7 @@ function templateOccursInMonth(tpl, y, m) {
 }
 
 function getAllItemsForMonth(y, m) {
-  const ym = `${y}-${pad(m)}`;
+  const ym = y + "-" + pad(m);
   const items = [];
   for (const r of state.records) {
     if (!r.date.startsWith(ym)) continue;
@@ -480,7 +492,7 @@ function getAllItemsForMonth(y, m) {
     if (!templateOccursInMonth(t, y, m)) continue;
     const d = Math.min(Number(t.day) || 25, maxD);
     items.push({
-      recId: `tpl_${t.id}_${ym}`,
+      recId: "tpl_" + t.id + "_" + ym,
       itemIdx: 0,
       date: fmtDate(y, m, d),
       store: t.name,
@@ -497,9 +509,9 @@ function getAllItemsForMonth(y, m) {
 }
 
 function renderSummaryAndCalendar() {
-  document.getElementById("summaryMonthBadge").textContent = `${viewYear}年${viewMonth}月`;
-  document.getElementById("yearLabel").textContent = `${viewYear}年`;
-  document.getElementById("monthLabel").textContent = `${viewMonth}月`;
+  document.getElementById("summaryMonthBadge").textContent = viewYear + "年" + viewMonth + "月";
+  document.getElementById("yearLabel").textContent = viewYear + "年";
+  document.getElementById("monthLabel").textContent = viewMonth + "月";
 
   const monthItems = getAllItemsForMonth(viewYear, viewMonth);
   let totalExp = 0, totalInc = 0, cashEmoney = 0, cardTotal = 0;
@@ -528,11 +540,13 @@ function renderSummaryAndCalendar() {
   document.getElementById("sumCashEmoney").textContent = yen(cashEmoney);
   document.getElementById("sumCardTotal").textContent = yen(cardTotal);
   document.getElementById("cardBreakdownBox").innerHTML = Object.entries(byCard)
-    .map(([name, amt]) => `<div class="list-row"><span>${esc(name)}</span><strong>${yen(amt)}</strong></div>`)
+    .map(([name, amt]) => '<div class="list-row"><span>' + esc(name) + '</span><strong>' + yen(amt) + '</strong></div>')
     .join("");
 
   const dows = ["日","月","火","水","木","金","土"];
-  document.getElementById("calDow").innerHTML = dows.map((d, i) => `<div class="cal-dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join("");
+  document.getElementById("calDow").innerHTML = dows.map((d, i) =>
+    '<div class="cal-dow ' + (i === 0 ? "sun" : i === 6 ? "sat" : "") + '">' + d + '</div>'
+  ).join("");
 
   const startDow = new Date(viewYear, viewMonth - 1, 1).getDay();
   const days = new Date(viewYear, viewMonth, 0).getDate();
@@ -540,7 +554,7 @@ function renderSummaryAndCalendar() {
 
   let html = "";
   for (let i = startDow - 1; i >= 0; i--) {
-    html += `<div class="cal-cell other"><span class="d-num">${prevDays - i}</span></div>`;
+    html += '<div class="cal-cell other"><span class="d-num">' + (prevDays - i) + '</span></div>';
   }
   for (let d = 1; d <= days; d++) {
     const ds = fmtDate(viewYear, viewMonth, d);
@@ -552,8 +566,8 @@ function renderSummaryAndCalendar() {
       ds === selectedDate ? "selected" : ""
     ].filter(Boolean).join(" ");
     const catLines = Object.entries(dailyCat[ds] || {}).slice(0, 3)
-      .map(([c, v]) => `<div class="d-exp">${esc(c.slice(0, 2))} ${Math.round(v).toLocaleString()}</div>`).join("");
-    html += `<div class="cal-cell ${cls}" data-ds="${ds}"><span class="d-num">${d}</span><div>${catLines}</div></div>`;
+      .map(([c, v]) => '<div class="d-exp">' + esc(c.slice(0, 2)) + ' ' + Math.round(v).toLocaleString() + '</div>').join("");
+    html += '<div class="cal-cell ' + cls + '" data-ds="' + ds + '"><span class="d-num">' + d + '</span><div>' + catLines + '</div></div>';
   }
   const grid = document.getElementById("calGrid");
   grid.innerHTML = html;
@@ -578,35 +592,25 @@ function renderCategorySection() {
   const catContainer = document.getElementById("categoryGroupList");
   const catNames = Object.keys(grouped);
   if (!catNames.length) {
-    catContainer.innerHTML = `<div class="note" style="margin:4px 0;">${selectedDate} の品目はありません。</div>`;
+    catContainer.innerHTML = '<div class="note" style="margin:4px 0;">' + selectedDate + ' の品目はありません。</div>';
   } else {
     catContainer.innerHTML = catNames.map(cat => {
       const list = grouped[cat];
       const sum = list.reduce((acc, x) => acc + x.amount, 0);
       const inner = list.map(it => {
-        const opts = CATEGORIES.map(c => `<option value="${c}" ${c === it.category ? "selected" : ""}>${c}</option>`).join("");
+        const opts = CATEGORIES.map(c => '<option value="' + c + '"' + (c === it.category ? " selected" : "") + '>' + c + '</option>').join("");
         const controls = it.fromTemplate
-          ? `<span class="badge">固定費</span>`
-          : `<select class="cat-select" data-edit-rec="${it.recId}" data-edit-idx="${it.itemIdx}">${opts}</select>
-             <button type="button" class="del-btn" data-del-rec="${it.recId}" data-del-idx="${it.itemIdx}">削除</button>`;
-        return `
-          <div class="cat-item-row">
-            <div>
-              <div style="font-size:13px;font-weight:700;">${esc(it.name)}</div>
-              <div style="font-size:11px;color:var(--muted);">${esc(it.store)}・${esc(it.method)}</div>
-              <div class="cat-item-controls">${controls}</div>
-            </div>
-            <strong class="${it.isIncome ? 'inc' : 'exp'}" style="font-size:13px;">${yen(it.amount)}</strong>
-          </div>`;
+          ? '<span class="badge">固定費</span>'
+          : '<select class="cat-select" data-edit-rec="' + it.recId + '" data-edit-idx="' + it.itemIdx + '">' + opts + '</select>' +
+            '<button type="button" class="del-btn" data-del-rec="' + it.recId + '" data-del-idx="' + it.itemIdx + '">削除</button>';
+        return '<div class="cat-item-row"><div><div style="font-size:13px;font-weight:700;">' + esc(it.name) +
+          '</div><div style="font-size:11px;color:var(--muted);">' + esc(it.store) + '・' + esc(it.method) +
+          '</div><div class="cat-item-controls">' + controls + '</div></div><strong class="' +
+          (it.isIncome ? "inc" : "exp") + '" style="font-size:13px;">' + yen(it.amount) + '</strong></div>';
       }).join("");
-      return `
-        <details class="cat-box">
-          <summary>
-            <span>● ${esc(cat)}（${list.length}点）</span>
-            <span class="${cat === '収入' ? 'inc' : 'exp'}">${yen(sum)}</span>
-          </summary>
-          <div class="cat-items">${inner}</div>
-        </details>`;
+      return '<details class="cat-box"><summary><span>● ' + esc(cat) + '（' + list.length +
+        '点）</span><span class="' + (cat === "収入" ? "inc" : "exp") + '">' + yen(sum) +
+        '</span></summary><div class="cat-items">' + inner + '</div></details>';
     }).join("");
 
     catContainer.querySelectorAll("[data-edit-rec]").forEach(sel => {
@@ -626,9 +630,7 @@ function renderCategorySection() {
         const idx = Number(btn.dataset.delIdx);
         if (rec) {
           rec.items.splice(idx, 1);
-          if (!rec.items.length) {
-            state.records = state.records.filter(r => r.id !== rec.id);
-          }
+          if (!rec.items.length) state.records = state.records.filter(r => r.id !== rec.id);
           await persist();
           renderAll();
         }
@@ -640,18 +642,14 @@ function renderCategorySection() {
   const memoLabel = { receipt: "レシート", no_receipt: "手入力", utility: "固定費", yearly: "年1回", income: "収入" };
   const rgBox = document.getElementById("receiptGroupList");
   if (!dayRecs.length) {
-    rgBox.innerHTML = `<div class="note" style="margin:0;">削除対象のレシート・手入力グループはありません。</div>`;
+    rgBox.innerHTML = '<div class="note" style="margin:0;">削除対象のレシート・手入力グループはありません。</div>';
   } else {
     rgBox.innerHTML = dayRecs.map(r => {
       const total = (r.items || []).reduce((s, it) => s + toYenNumber(it.amount), 0);
-      return `
-        <div class="receipt-group-row">
-          <div>
-            <strong>${esc(r.store)}</strong> <span class="badge">${memoLabel[r.kindMemo] || "登録"}</span>
-            <div style="font-size:11px;color:var(--muted);">${esc(r.method)} / ${(r.items || []).length}点 / ${yen(total)}</div>
-          </div>
-          <button type="button" class="del-btn" data-del-group="${r.id}">グループ削除</button>
-        </div>`;
+      return '<div class="receipt-group-row"><div><strong>' + esc(r.store) + '</strong> <span class="badge">' +
+        (memoLabel[r.kindMemo] || "登録") + '</span><div style="font-size:11px;color:var(--muted);">' +
+        esc(r.method) + ' / ' + (r.items || []).length + '点 / ' + yen(total) +
+        '</div></div><button type="button" class="del-btn" data-del-group="' + r.id + '">グループ削除</button></div>';
     }).join("");
     rgBox.querySelectorAll("[data-del-group]").forEach(b => {
       b.addEventListener("click", async () => {
@@ -665,14 +663,14 @@ function renderCategorySection() {
 function renderDraftItems() {
   const box = document.getElementById("draftItems");
   box.innerHTML = draftItems.map((it, idx) => {
-    const opts = CATEGORIES.map(c => `<option value="${c}" ${c === it.category ? "selected" : ""}>${c}</option>`).join("");
-    return `
-      <div class="draft-row">
-        <input type="text" placeholder="品物名" value="${esc(it.name)}" data-idx="${idx}" data-field="name">
-        <input type="number" inputmode="numeric" placeholder="金額" value="${esc(it.amount)}" data-idx="${idx}" data-field="amount">
-        <select data-idx="${idx}" data-field="category">${opts}</select>
-        <button type="button" class="del-btn" data-rm-idx="${idx}">×</button>
-      </div>`;
+    const opts = CATEGORIES.map(c =>
+      '<option value="' + c + '"' + (c === it.category ? " selected" : "") + '>' + c + '</option>'
+    ).join("");
+    return '<div class="draft-row">' +
+      '<input type="text" placeholder="品物名" value="' + esc(it.name) + '" data-idx="' + idx + '" data-field="name">' +
+      '<input type="number" inputmode="numeric" placeholder="金額" value="' + esc(it.amount) + '" data-idx="' + idx + '" data-field="amount">' +
+      '<select data-idx="' + idx + '" data-field="category">' + opts + '</select>' +
+      '<button type="button" class="del-btn" data-rm-idx="' + idx + '">×</button></div>';
   }).join("");
   box.querySelectorAll("[data-idx]").forEach(el => {
     el.addEventListener("input", () => {
@@ -691,18 +689,29 @@ function renderDraftItems() {
 }
 
 function drawReceiptPreview() {
-  const canvas = document.getElementById("previewCanvas");
   const pct = Number(document.getElementById("cutPctRange").value);
   document.getElementById("cutPctText").textContent = pct;
-  if (!loadedImg) return;
-  const maxW = 1280;
-  const scale = Math.min(1, maxW / loadedImg.width);
-  const w = Math.round(loadedImg.width * scale);
-  const h = Math.max(1, Math.round(loadedImg.height * scale * (pct / 100)));
-  canvas.width = w;
-  canvas.height = h;
-  canvas.style.display = "block";
-  canvas.getContext("2d").drawImage(loadedImg, 0, 0, loadedImg.width, loadedImg.height * (pct / 100), 0, 0, w, h);
+  const stage = document.getElementById("cutStage");
+  const imgEl = document.getElementById("receiptPreviewImg");
+  if (!loadedImg) {
+    stage.classList.remove("show");
+    return;
+  }
+  if (imgEl.src !== loadedImg.src) imgEl.src = loadedImg.src;
+  stage.classList.add("show");
+  document.getElementById("cutLine").style.top = pct + "%";
+  document.getElementById("cutMask").style.height = (100 - pct) + "%";
+}
+
+function cropAboveRedLineBase64() {
+  const pct = Number(document.getElementById("cutPctRange").value) / 100;
+  const srcW = loadedImg.naturalWidth || loadedImg.width;
+  const srcH = Math.max(1, Math.round((loadedImg.naturalHeight || loadedImg.height) * pct));
+  const canvas = document.createElement("canvas");
+  canvas.width = srcW;
+  canvas.height = srcH;
+  canvas.getContext("2d").drawImage(loadedImg, 0, 0, srcW, srcH, 0, 0, srcW, srcH);
+  return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
 }
 
 function showAiError(summary, detailObj) {
@@ -739,7 +748,7 @@ function extractText(data) {
 async function runReceiptAI() {
   clearAiError();
   const st = document.getElementById("aiStatus");
-  const endpoint = "https://googleapis.com";
+  const endpoint = buildGeminiEndpoint();
   if (!state.apiKey) {
     showAiError("APIキーが未設定です。「固定費・設定」タブで保存してください。", {
       reason: "MISSING_API_KEY",
@@ -748,12 +757,12 @@ async function runReceiptAI() {
     return;
   }
   if (!loadedImg) {
-    showAiError("レシート画像が読み込まれていません。上の「📷 レシート撮影」から選んでください。", {
+    showAiError("レシート画像が読み込まれていません。上の「📷 レシート撮影」から撮影してください。", {
       reason: "NO_IMAGE_LOADED"
     });
     return;
   }
-  const base64 = document.getElementById("previewCanvas").toDataURL("image/jpeg", 0.85).split(",")[1];
+  const base64 = cropAboveRedLineBase64();
   st.textContent = "解析中...";
   const prompt = [
     "日本のレシート画像から日付・店名・合計・品目を抽出し、JSONのみ返してください。",
@@ -846,7 +855,9 @@ function renderStats() {
     const sStr = fmtDate(sun.getFullYear(), sun.getMonth() + 1, sun.getDate());
     const eStr = fmtDate(sat.getFullYear(), sat.getMonth() + 1, sat.getDate());
     const pool = [...getAllItemsForMonth(sun.getFullYear(), sun.getMonth() + 1)];
-    if (sat.getMonth() !== sun.getMonth()) pool.push(...getAllItemsForMonth(sat.getFullYear(), sat.getMonth() + 1));
+    if (sat.getMonth() !== sun.getMonth()) {
+      pool.push(...getAllItemsForMonth(sat.getFullYear(), sat.getMonth() + 1));
+    }
     items = pool.filter(x => x.date >= sStr && x.date <= eStr);
   }
   const byCat = {};

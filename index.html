@@ -9,16 +9,21 @@
 <title>マイ家計簿</title>
 <style>
   :root {
-    --bg: #f5f6f8;
-    --card: #ffffff;
+    --bg: #eef2f6;
+    --card-summary: #f0f7ff;
+    --card-cal: #ffffff;
+    --card-cat: #f6fbf7;
+    --card-default: #f8fafc;
     --text: #1f2430;
-    --muted: #6b7280;
-    --line: #e5e7eb;
+    --muted: #5b6472;
+    --line: #d8e0ea;
     --accent: #2563eb;
-    --accent-soft: #eff6ff;
+    --accent-soft: #e0edff;
     --income: #059669;
     --expense: #dc2626;
-    --sat: #2563eb;
+    --sat-bg: #e8f1ff;
+    --sun-bg: #ffecec;
+    --sat: #1d4ed8;
     --sun: #dc2626;
     --radius: 14px;
   }
@@ -28,85 +33,65 @@
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
   header {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: var(--card);
+    background: #ffffff;
     border-bottom: 1px solid var(--line);
-    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-  }
-  header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-
-  .container { padding: 12px; max-width: 620px; margin: 0 auto; }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-
-  .quick-bar {
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
     display: grid;
-    grid-template-columns: 3fr 2fr;
-    gap: 10px;
-    margin-bottom: 12px;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
   }
-  .quick-btn {
-    border: none;
-    border-radius: var(--radius);
-    padding: 13px 10px;
-    font-size: 15px;
+  header h1 { grid-column: 2; margin: 0; font-size: 18px; font-weight: 800; text-align: center; }
+  .reload-btn {
+    grid-column: 3;
+    justify-self: end;
+    border: 1px solid var(--line);
+    background: #f1f5f9;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }
+  .container { padding: 10px; max-width: 620px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .quick-bar { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin-bottom: 10px; }
+  .quick-btn { border: none; border-radius: var(--radius); padding: 13px 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
   .quick-btn.camera { background: var(--accent); color: #fff; }
-  .quick-btn.manual { background: var(--card); color: var(--text); border: 1px solid var(--line); }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 13px;
-    margin-bottom: 12px;
-  }
-  .card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
-  .note { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
-
-  .ym-nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .ym-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 4px 6px;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .ym-box button {
-    border: none;
-    background: transparent;
-    font-size: 16px;
-    padding: 2px 8px;
-    color: var(--text);
-  }
-
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 3px;
-    text-align: center;
-  }
-  .cal-dow { font-size: 11px; color: var(--muted); padding: 4px 0; font-weight: 600; }
+  .quick-btn.manual { background: #fff; color: var(--text); border: 1px solid var(--line); }
+  .group-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; background: var(--card-default); }
+  .group-card.bg-summary { background: var(--card-summary); }
+  .group-card.bg-cal { background: var(--card-cal); }
+  .group-card.bg-cat { background: var(--card-cat); }
+  .group-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .group-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+  .note { margin: 0 0 8px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .sum-tile { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+  .sum-tile.clickable { cursor: pointer; border-color: #93c5fd; }
+  .sum-label { font-size: 11px; color: var(--muted); }
+  .sum-val { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .inc { color: var(--income); }
+  .exp { color: var(--expense); }
+  .card-breakdown { display: none; margin-top: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .card-breakdown.open { display: block; }
+  .ym-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .ym-box { display: flex; align-items: center; justify-content: space-between; background: #f1f5f9; border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; font-size: 14px; font-weight: 700; }
+  .ym-box button { border: none; background: transparent; font-size: 15px; padding: 2px 8px; color: var(--text); cursor: pointer; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+  .cal-dow { font-size: 11px; color: var(--muted); padding: 4px 0; font-weight: 700; }
   .cal-dow.sun { color: var(--sun); }
   .cal-dow.sat { color: var(--sat); }
   .cal-cell {
-    min-height: 50px;
+    min-height: 54px;
     border-radius: 8px;
     padding: 4px 2px;
     display: flex;
@@ -114,165 +99,73 @@
     align-items: center;
     justify-content: space-between;
     font-size: 12px;
-    border: 1px solid transparent;
+    border: 1px solid #e5e7eb;
+    background: #fff;
     cursor: pointer;
   }
-  .cal-cell.other { opacity: 0.3; }
-  .cal-cell.selected { border-color: var(--accent); background: var(--accent-soft); }
-  .d-num.sun, .d-num.hol { color: var(--sun); font-weight: 700; }
-  .d-num.sat { color: var(--sat); font-weight: 700; }
+  .cal-cell.sat { background: var(--sat-bg); }
+  .cal-cell.sun, .cal-cell.hol { background: var(--sun-bg); }
+  .cal-cell.other { opacity: 0.32; }
+  .cal-cell.selected { border: 2px solid var(--accent); }
+  .d-num { font-weight: 700; }
+  .cal-cell.sat .d-num { color: var(--sat); }
+  .cal-cell.sun .d-num, .cal-cell.hol .d-num { color: var(--sun); }
   .d-exp { font-size: 9px; color: var(--expense); font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .d-inc { font-size: 9px; color: var(--income); font-variant-numeric: tabular-nums; line-height: 1.1; }
-
-  .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    text-align: center;
-    margin-top: 8px;
-  }
-  .sum-label { font-size: 11px; color: var(--muted); }
-  .sum-val { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
-  .inc { color: var(--income); }
-  .exp { color: var(--expense); }
-
+  .cat-scroll { max-height: 290px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .cat-box { background: #fff; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+  .cat-box summary { list-style: none; cursor: pointer; padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; }
+  .cat-box summary::-webkit-details-marker { display: none; }
+  .cat-items { border-top: 1px solid var(--line); padding: 4px 10px 8px; }
+  .cat-item-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 7px 0; border-bottom: 1px dashed var(--line); align-items: center; }
+  .cat-item-row:last-child { border-bottom: none; }
+  .cat-item-controls { display: flex; align-items: center; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+  .cat-select { font-size: 11px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; background: #f8fafc; color: var(--text); }
+  .receipt-group-box { margin-top: 10px; padding-top: 8px; border-top: 2px solid var(--line); }
+  .receipt-group-row { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
   label.field { display: block; font-size: 12px; color: var(--muted); margin-bottom: 9px; }
-  label.field input, label.field select {
-    display: block;
-    width: 100%;
-    margin-top: 4px;
-    padding: 9px 10px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font-size: 15px;
-    background: #fff;
-    color: var(--text);
-  }
-  .btn-primary {
-    width: 100%;
-    border: none;
-    border-radius: 10px;
-    padding: 11px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .btn-sub {
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 9px 12px;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .del-btn {
-    border: none;
-    background: #fee2e2;
-    color: var(--expense);
-    border-radius: 6px;
-    padding: 4px 7px;
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  #previewCanvas {
-    width: 100%;
-    max-height: 280px;
-    object-fit: contain;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #111;
-    display: none;
-    margin-bottom: 8px;
-  }
-  .draft-row {
-    display: grid;
-    grid-template-columns: 1.4fr 0.9fr 1fr auto;
-    gap: 5px;
-    margin-bottom: 6px;
-    align-items: center;
-  }
-  .draft-row input, .draft-row select {
-    width: 100%;
-    padding: 7px 6px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    font-size: 13px;
-    background: #fff;
-  }
-
-  .seg-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .seg-tabs button {
-    border: 1px solid var(--line);
-    background: var(--bg);
-    border-radius: 8px;
-    padding: 7px 4px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-  }
-  .seg-tabs button.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-
-  .list-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 13px;
-  }
+  label.field input, label.field select { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: #fff; color: var(--text); }
+  .btn-primary { width: 100%; border: none; border-radius: 10px; padding: 11px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn-sub { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: #fff; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .del-btn { border: none; background: #fee2e2; color: var(--expense); border-radius: 6px; padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  #previewCanvas { width: 100%; max-height: 280px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #111; display: none; margin-bottom: 8px; }
+  .draft-row { display: grid; grid-template-columns: 1.4fr 0.9fr 1fr auto; gap: 5px; margin-bottom: 6px; align-items: center; }
+  .draft-row input, .draft-row select { width: 100%; padding: 7px 6px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff; }
+  .seg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .seg-tabs button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 4px; font-size: 13px; font-weight: 600; color: var(--text); }
+  .seg-tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
   .list-row:last-child { border-bottom: none; }
-  .badge {
-    display: inline-block;
+  .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .status-msg { font-size: 12px; color: var(--muted); margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+  .error-detail {
+    display: none;
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #fca5a5;
+    background: #fef2f2;
+    color: #991b1b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 600;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 220px;
+    overflow-y: auto;
   }
-  .status-msg { font-size: 12px; color: var(--muted); margin-top: 6px; white-space: pre-wrap; }
-
-  .version-footer {
-    text-align: center;
-    font-size: 11px;
-    color: var(--muted);
-    padding: 10px 8px 16px;
-    font-variant-numeric: tabular-nums;
-  }
-
+  .error-detail.show { display: block; }
+  .version-footer { text-align: center; font-size: 11px; color: var(--muted); padding: 8px 8px 16px; font-variant-numeric: tabular-nums; }
   nav.bottom-nav {
     position: fixed;
     left: 0; right: 0; bottom: 0;
     z-index: 25;
-    background: var(--card);
+    background: #fff;
     border-top: 1px solid var(--line);
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     padding-bottom: env(safe-area-inset-bottom);
   }
-  nav.bottom-nav button {
-    border: none;
-    background: transparent;
-    padding: 10px 2px;
-    font-size: 11px;
-    color: var(--muted);
-    font-weight: 600;
-  }
+  nav.bottom-nav button { border: none; background: transparent; padding: 10px 2px; font-size: 11px; color: var(--muted); font-weight: 600; }
   nav.bottom-nav button.active { color: var(--accent); }
 </style>
 </head>
@@ -280,6 +173,7 @@
 
 <header>
   <h1>マイ家計簿</h1>
+  <button type="button" class="reload-btn" id="forceReloadBtn">↻ 最新反映</button>
 </header>
 
 <div class="container">
@@ -290,8 +184,10 @@
   <input type="file" id="receiptFileInput" accept="image/*" style="display:none">
 
   <section id="tab-calendar" class="tab-panel active">
-    <div class="card">
-      <h2>カレンダー</h2>
+    <div class="group-card bg-cal">
+      <div class="group-head">
+        <h2>カレンダー</h2>
+      </div>
       <div class="ym-nav">
         <div class="ym-box">
           <button type="button" id="prevYearBtn">◀</button>
@@ -308,43 +204,64 @@
       <div class="cal-grid" id="calGrid"></div>
     </div>
 
-    <div class="card">
-      <h2 id="monthSummaryHeading">収支 2026年12月</h2>
+    <div class="group-card bg-summary">
+      <div class="group-head">
+        <h2>収支</h2>
+        <span id="summaryMonthBadge" class="badge">2026年12月</span>
+      </div>
       <div class="summary-grid">
-        <div>
+        <div class="sum-tile">
+          <div class="sum-label">今月の合計支出</div>
+          <div class="sum-val exp" id="sumTotalExp">¥0</div>
+        </div>
+        <div class="sum-tile">
           <div class="sum-label">収入</div>
-          <div class="sum-val inc" id="calSumInc">¥0</div>
+          <div class="sum-val inc" id="sumTotalInc">¥0</div>
         </div>
-        <div>
-          <div class="sum-label">支出</div>
-          <div class="sum-val exp" id="calSumExp">¥0</div>
+        <div class="sum-tile">
+          <div class="sum-label">現金・電子マネー</div>
+          <div class="sum-val" id="sumCashEmoney">¥0</div>
         </div>
-        <div>
-          <div class="sum-label">差引</div>
-          <div class="sum-val" id="calSumNet">¥0</div>
+        <div class="sum-tile clickable" id="cardSummaryTile">
+          <div class="sum-label">クレジットカード利用（タップで内訳）</div>
+          <div class="sum-val" id="sumCardTotal">¥0</div>
         </div>
       </div>
-      <div id="dayEntriesBox" style="margin-top:10px;"></div>
+      <div class="card-breakdown" id="cardBreakdownBox"></div>
+    </div>
+
+    <div class="group-card bg-cat">
+      <div class="group-head">
+        <h2>品目別</h2>
+        <span id="catTargetDate" class="badge">2026-12-30</span>
+      </div>
+      <div class="cat-scroll" id="categoryGroupList"></div>
+      <div class="receipt-group-box">
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted);">レシート・手入力グループ一覧（まとめて削除）</div>
+        <div id="receiptGroupList"></div>
+      </div>
     </div>
   </section>
 
   <section id="tab-entry" class="tab-panel">
-    <div class="card">
-      <h2>レシート写真から読み取り（解析時のみAI送信）</h2>
+    <div class="group-card">
+      <div class="group-head">
+        <h2>レシート写真から読み取り（解析時のみAI送信）</h2>
+      </div>
       <canvas id="previewCanvas"></canvas>
       <label class="field">送信する範囲（上から <strong id="cutPctText">70</strong>%・下側はカット）
         <input type="range" id="cutPctRange" min="30" max="100" value="70">
       </label>
-      <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <button type="button" class="btn-sub" id="pickImageBtn">写真を選ぶ</button>
-        <button type="button" class="btn-primary" id="analyzeBtn" style="flex:1;">AIで解析して下書き入力</button>
-      </div>
-      <p class="note" style="margin-bottom:0;">判別できない品目は自動で「その他」に入ります。</p>
+      <button type="button" class="btn-primary" id="analyzeBtn">AIで解析して下書き入力</button>
+      <p class="note" style="margin:6px 0 0;">判別できない品目は自動で「その他」に入ります。</p>
       <div class="status-msg" id="aiStatus"></div>
+      <pre class="error-detail" id="aiErrorDetail"></pre>
     </div>
 
-    <div class="card">
-      <h2>収支を登録（品目ごとの種別分け・収入対応）</h2>
+    <div class="group-card">
+      <div class="group-head">
+        <h2>収支を登録（品目ごとの種別分け・収入対応）</h2>
+      </div>
       <label class="field">日付
         <input type="date" id="eDate">
       </label>
@@ -369,7 +286,6 @@
           <option value="income">収入（給与・臨時収入等）</option>
         </select>
       </label>
-
       <div style="margin:10px 0 6px;font-size:12px;color:var(--muted);">個々の品物（品物ごとに種別を割り振り・変更できます）</div>
       <div id="draftItems"></div>
       <button type="button" class="btn-sub" id="addDraftItemBtn" style="width:100%;margin-bottom:10px;">＋ 品物を追加</button>
@@ -379,7 +295,7 @@
   </section>
 
   <section id="tab-stats" class="tab-panel">
-    <div class="card">
+    <div class="group-card">
       <div class="seg-tabs">
         <button type="button" data-period="week">週単位</button>
         <button type="button" data-period="month" class="active">月単位</button>
@@ -390,16 +306,16 @@
   </section>
 
   <section id="tab-cards" class="tab-panel">
-    <div class="card">
-      <h2>カード請求突合</h2>
+    <div class="group-card">
+      <div class="group-head"><h2>カード請求突合</h2></div>
       <p class="note">利用日の記録（固定費テンプレートのカード払いを含む）から締め日・引落予定日ごとに自動集計します。</p>
       <div id="cardReconcileBody"></div>
     </div>
   </section>
 
   <section id="tab-settings" class="tab-panel">
-    <div class="card">
-      <h2>公共料金・年1回払いテンプレート（クレジット対応）</h2>
+    <div class="group-card">
+      <div class="group-head"><h2>公共料金・年1回払いテンプレート（クレジット対応）</h2></div>
       <p class="note">毎月・隔月・年1回（NHK受信料など）を登録でき、カード払いにすると突合にも自動反映されます。</p>
       <label class="field">項目名<input type="text" id="tplName" placeholder="例: NHK受信料 / 電気代"></label>
       <label class="field">金額（円）<input type="number" id="tplAmount" inputmode="numeric"></label>
@@ -417,8 +333,8 @@
       <div id="tplList" style="margin-top:10px;"></div>
     </div>
 
-    <div class="card">
-      <h2>レシートAI解析の設定（Gemini API）</h2>
+    <div class="group-card">
+      <div class="group-head"><h2>レシートAI解析の設定（Gemini API）</h2></div>
       <p class="note">キーはこの端末内だけに保存されます。解析ボタンを押したときだけ画像を送信します。</p>
       <label class="field">Gemini API キー
         <input type="password" id="apiKeyInput" placeholder="AIza...">
@@ -427,8 +343,8 @@
       <div class="status-msg" id="apiKeyStatus"></div>
     </div>
 
-    <div class="card">
-      <h2>バックアップ（JSON書き出し・復元）</h2>
+    <div class="group-card">
+      <div class="group-head"><h2>バックアップ（JSON書き出し・復元）</h2></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn-sub" id="exportJsonBtn">JSONを書き出す</button>
         <label class="btn-sub">JSONを読み込む<input type="file" id="importJsonInput" accept="application/json" style="display:none"></label>
@@ -437,7 +353,7 @@
     </div>
   </section>
 
-  <div class="version-footer" id="versionFooter">バージョン: v1.3 / 作成日時: 2026-12-30 20:29 JST</div>
+  <div class="version-footer" id="versionFooter">バージョン: v1.6 / 作成日時: 2026-12-30 20:41 JST</div>
 </div>
 
 <nav class="bottom-nav">
@@ -448,15 +364,16 @@
   <button type="button" data-tab="tab-settings">固定費・設定</button>
 </nav>
 <script>
-const APP_VERSION = "v1.3";
-const BUILD_DATETIME = "2026-12-30 20:29 JST";
+const APP_VERSION = "v1.6";
+const BUILD_DATETIME = "2026-12-30 20:41 JST";
+const GEMINI_ENDPOINT = "https://googleapis.com";
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
-const CATEGORIES = ["食費", "日用品", "外食", "交通", "光熱・通信", "医療・健康", "衣服・美容", "趣味・娯楽", "NHK・税金・保険", "その他", "収入"];
-const PAYMENT_METHODS = ["現金", "イオンカード", "VISAカード", "銀行口座"];
+const CATEGORIES = ["食品", "日用品", "外食", "交通", "光熱・通信", "医療・健康", "衣服・美容", "趣味・娯楽", "NHK・税金・保険", "その他", "収入"];
 const CARDS = [
   { name: "イオンカード", closeDay: 10, payOffset: 1, payDay: 2 },
-  { name: "VISAカード", closeDay: 0, payOffset: 1, payDay: 26 }
+  { name: "三井住友VISA", closeDay: 0, payOffset: 1, payDay: 26 }
 ];
+const PAYMENT_METHODS = ["現金・電子マネー", "イオンカード", "三井住友VISA", "銀行口座"];
 const HOLIDAYS = new Set([
   "2026-01-01","2026-01-12","2026-02-11","2026-02-23","2026-03-20","2026-04-29",
   "2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-07-20","2026-08-11",
@@ -480,6 +397,10 @@ const pad = (n) => String(n).padStart(2, "0");
 const fmtDate = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
 const yen = (n) => "¥" + Math.round(Number(n) || 0).toLocaleString("ja-JP");
 const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+function isCardMethod(method) {
+  return CARDS.some(c => c.name === method) || /カード|VISA/i.test(String(method || ""));
+}
 
 function toYenNumber(val) {
   if (typeof val === "number" && Number.isFinite(val)) return Math.round(val);
@@ -538,9 +459,10 @@ function getAllItemsForMonth(y, m) {
   const items = [];
   for (const r of state.records) {
     if (!r.date.startsWith(ym)) continue;
-    for (const it of r.items) {
+    (r.items || []).forEach((it, itemIdx) => {
       items.push({
-        id: r.id,
+        recId: r.id,
+        itemIdx,
         date: r.date,
         store: r.store,
         method: r.method,
@@ -548,16 +470,18 @@ function getAllItemsForMonth(y, m) {
         name: it.name,
         amount: toYenNumber(it.amount),
         category: it.category || "その他",
-        isIncome: r.kindMemo === "income" || it.category === "収入"
+        isIncome: r.kindMemo === "income" || it.category === "収入",
+        fromTemplate: false
       });
-    }
+    });
   }
   const maxD = new Date(y, m, 0).getDate();
   for (const t of state.templates) {
     if (!templateOccursInMonth(t, y, m)) continue;
     const d = Math.min(Number(t.day) || 25, maxD);
     items.push({
-      id: `tpl_${t.id}_${ym}`,
+      recId: `tpl_${t.id}_${ym}`,
+      itemIdx: 0,
       date: fmtDate(y, m, d),
       store: t.name,
       method: t.method || "銀行口座",
@@ -572,30 +496,43 @@ function getAllItemsForMonth(y, m) {
   return items;
 }
 
-function renderCalendar() {
+function renderSummaryAndCalendar() {
+  document.getElementById("summaryMonthBadge").textContent = `${viewYear}年${viewMonth}月`;
   document.getElementById("yearLabel").textContent = `${viewYear}年`;
   document.getElementById("monthLabel").textContent = `${viewMonth}月`;
-  document.getElementById("monthSummaryHeading").textContent = `収支 ${viewYear}年${viewMonth}月`;
+
+  const monthItems = getAllItemsForMonth(viewYear, viewMonth);
+  let totalExp = 0, totalInc = 0, cashEmoney = 0, cardTotal = 0;
+  const byCard = {};
+  CARDS.forEach(c => { byCard[c.name] = 0; });
+
+  const dailyCat = {};
+  for (const it of monthItems) {
+    if (it.isIncome) {
+      totalInc += it.amount;
+      continue;
+    }
+    totalExp += it.amount;
+    if (isCardMethod(it.method)) {
+      cardTotal += it.amount;
+      byCard[it.method] = (byCard[it.method] || 0) + it.amount;
+    } else {
+      cashEmoney += it.amount;
+    }
+    if (!dailyCat[it.date]) dailyCat[it.date] = {};
+    dailyCat[it.date][it.category] = (dailyCat[it.date][it.category] || 0) + it.amount;
+  }
+
+  document.getElementById("sumTotalExp").textContent = yen(totalExp);
+  document.getElementById("sumTotalInc").textContent = yen(totalInc);
+  document.getElementById("sumCashEmoney").textContent = yen(cashEmoney);
+  document.getElementById("sumCardTotal").textContent = yen(cardTotal);
+  document.getElementById("cardBreakdownBox").innerHTML = Object.entries(byCard)
+    .map(([name, amt]) => `<div class="list-row"><span>${esc(name)}</span><strong>${yen(amt)}</strong></div>`)
+    .join("");
 
   const dows = ["日","月","火","水","木","金","土"];
   document.getElementById("calDow").innerHTML = dows.map((d, i) => `<div class="cal-dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join("");
-
-  const monthItems = getAllItemsForMonth(viewYear, viewMonth);
-  const expMap = {}, incMap = {};
-  let sumInc = 0, sumExp = 0;
-  for (const it of monthItems) {
-    if (it.isIncome) {
-      sumInc += it.amount;
-      incMap[it.date] = (incMap[it.date] || 0) + it.amount;
-    } else {
-      sumExp += it.amount;
-      expMap[it.date] = (expMap[it.date] || 0) + it.amount;
-    }
-  }
-  const net = sumInc - sumExp;
-  document.getElementById("calSumInc").textContent = yen(sumInc);
-  document.getElementById("calSumExp").textContent = yen(sumExp);
-  document.getElementById("calSumNet").textContent = (net >= 0 ? "+" : "") + yen(net);
 
   const startDow = new Date(viewYear, viewMonth - 1, 1).getDay();
   const days = new Date(viewYear, viewMonth, 0).getDate();
@@ -608,11 +545,15 @@ function renderCalendar() {
   for (let d = 1; d <= days; d++) {
     const ds = fmtDate(viewYear, viewMonth, d);
     const dow = new Date(viewYear, viewMonth - 1, d).getDay();
-    const c = dow === 0 ? "sun" : dow === 6 ? "sat" : HOLIDAYS.has(ds) ? "hol" : "";
-    const sel = ds === selectedDate ? "selected" : "";
-    const iTxt = incMap[ds] ? `<div class="d-inc">+${Math.round(incMap[ds]).toLocaleString()}</div>` : "";
-    const eTxt = expMap[ds] ? `<div class="d-exp">-${Math.round(expMap[ds]).toLocaleString()}</div>` : "";
-    html += `<div class="cal-cell ${sel}" data-ds="${ds}"><span class="d-num ${c}">${d}</span><div>${iTxt}${eTxt}</div></div>`;
+    const cls = [
+      dow === 0 ? "sun" : "",
+      dow === 6 ? "sat" : "",
+      HOLIDAYS.has(ds) ? "hol" : "",
+      ds === selectedDate ? "selected" : ""
+    ].filter(Boolean).join(" ");
+    const catLines = Object.entries(dailyCat[ds] || {}).slice(0, 3)
+      .map(([c, v]) => `<div class="d-exp">${esc(c.slice(0, 2))} ${Math.round(v).toLocaleString()}</div>`).join("");
+    html += `<div class="cal-cell ${cls}" data-ds="${ds}"><span class="d-num">${d}</span><div>${catLines}</div></div>`;
   }
   const grid = document.getElementById("calGrid");
   grid.innerHTML = html;
@@ -620,37 +561,107 @@ function renderCalendar() {
     el.addEventListener("click", () => {
       selectedDate = el.dataset.ds;
       document.getElementById("eDate").value = selectedDate;
-      renderCalendar();
+      renderSummaryAndCalendar();
+      renderCategorySection();
     });
   });
+}
 
-  const dayList = monthItems.filter(it => it.date === selectedDate);
-  const box = document.getElementById("dayEntriesBox");
-  if (!dayList.length) {
-    box.innerHTML = `<div class="note" style="margin:0;">${selectedDate} の記録はありません。</div>`;
+function renderCategorySection() {
+  document.getElementById("catTargetDate").textContent = selectedDate;
+  const dayItems = getAllItemsForMonth(viewYear, viewMonth).filter(it => it.date === selectedDate);
+  const grouped = {};
+  for (const it of dayItems) {
+    if (!grouped[it.category]) grouped[it.category] = [];
+    grouped[it.category].push(it);
+  }
+  const catContainer = document.getElementById("categoryGroupList");
+  const catNames = Object.keys(grouped);
+  if (!catNames.length) {
+    catContainer.innerHTML = `<div class="note" style="margin:4px 0;">${selectedDate} の品目はありません。</div>`;
   } else {
-    box.innerHTML = `<div style="font-size:12px;font-weight:700;margin-bottom:4px;">${selectedDate} の内訳</div>` +
-      dayList.map(it => `
-        <div class="list-row">
+    catContainer.innerHTML = catNames.map(cat => {
+      const list = grouped[cat];
+      const sum = list.reduce((acc, x) => acc + x.amount, 0);
+      const inner = list.map(it => {
+        const opts = CATEGORIES.map(c => `<option value="${c}" ${c === it.category ? "selected" : ""}>${c}</option>`).join("");
+        const controls = it.fromTemplate
+          ? `<span class="badge">固定費</span>`
+          : `<select class="cat-select" data-edit-rec="${it.recId}" data-edit-idx="${it.itemIdx}">${opts}</select>
+             <button type="button" class="del-btn" data-del-rec="${it.recId}" data-del-idx="${it.itemIdx}">削除</button>`;
+        return `
+          <div class="cat-item-row">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${esc(it.name)}</div>
+              <div style="font-size:11px;color:var(--muted);">${esc(it.store)}・${esc(it.method)}</div>
+              <div class="cat-item-controls">${controls}</div>
+            </div>
+            <strong class="${it.isIncome ? 'inc' : 'exp'}" style="font-size:13px;">${yen(it.amount)}</strong>
+          </div>`;
+      }).join("");
+      return `
+        <details class="cat-box">
+          <summary>
+            <span>● ${esc(cat)}（${list.length}点）</span>
+            <span class="${cat === '収入' ? 'inc' : 'exp'}">${yen(sum)}</span>
+          </summary>
+          <div class="cat-items">${inner}</div>
+        </details>`;
+    }).join("");
+
+    catContainer.querySelectorAll("[data-edit-rec]").forEach(sel => {
+      sel.addEventListener("change", async () => {
+        const rec = state.records.find(r => r.id === sel.dataset.editRec);
+        const idx = Number(sel.dataset.editIdx);
+        if (rec && rec.items[idx]) {
+          rec.items[idx].category = sel.value;
+          await persist();
+          renderAll();
+        }
+      });
+    });
+    catContainer.querySelectorAll("[data-del-rec]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const rec = state.records.find(r => r.id === btn.dataset.delRec);
+        const idx = Number(btn.dataset.delIdx);
+        if (rec) {
+          rec.items.splice(idx, 1);
+          if (!rec.items.length) {
+            state.records = state.records.filter(r => r.id !== rec.id);
+          }
+          await persist();
+          renderAll();
+        }
+      });
+    });
+  }
+
+  const dayRecs = state.records.filter(r => r.date === selectedDate);
+  const memoLabel = { receipt: "レシート", no_receipt: "手入力", utility: "固定費", yearly: "年1回", income: "収入" };
+  const rgBox = document.getElementById("receiptGroupList");
+  if (!dayRecs.length) {
+    rgBox.innerHTML = `<div class="note" style="margin:0;">削除対象のレシート・手入力グループはありません。</div>`;
+  } else {
+    rgBox.innerHTML = dayRecs.map(r => {
+      const total = (r.items || []).reduce((s, it) => s + toYenNumber(it.amount), 0);
+      return `
+        <div class="receipt-group-row">
           <div>
-            <div><strong>${esc(it.name)}</strong> <span class="badge">${esc(it.category)}</span></div>
-            <div style="font-size:11px;color:var(--muted);">${esc(it.store)} / ${esc(it.method)}</div>
+            <strong>${esc(r.store)}</strong> <span class="badge">${memoLabel[r.kindMemo] || "登録"}</span>
+            <div style="font-size:11px;color:var(--muted);">${esc(r.method)} / ${(r.items || []).length}点 / ${yen(total)}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <strong class="${it.isIncome ? 'inc' : 'exp'}">${it.isIncome ? '+' : '-'}${yen(it.amount)}</strong>
-            ${it.fromTemplate ? '' : `<button type="button" class="del-btn" data-del-rec="${it.id}">削除</button>`}
-          </div>
-        </div>`).join("");
-    box.querySelectorAll("[data-del-rec]").forEach(b => {
+          <button type="button" class="del-btn" data-del-group="${r.id}">グループ削除</button>
+        </div>`;
+    }).join("");
+    rgBox.querySelectorAll("[data-del-group]").forEach(b => {
       b.addEventListener("click", async () => {
-        state.records = state.records.filter(r => r.id !== b.dataset.delRec);
+        state.records = state.records.filter(r => r.id !== b.dataset.delGroup);
         await persist();
         renderAll();
       });
     });
   }
 }
-
 function renderDraftItems() {
   const box = document.getElementById("draftItems");
   box.innerHTML = draftItems.map((it, idx) => {
@@ -694,6 +705,19 @@ function drawReceiptPreview() {
   canvas.getContext("2d").drawImage(loadedImg, 0, 0, loadedImg.width, loadedImg.height * (pct / 100), 0, 0, w, h);
 }
 
+function showAiError(summary, detailObj) {
+  document.getElementById("aiStatus").textContent = summary;
+  const box = document.getElementById("aiErrorDetail");
+  box.textContent = typeof detailObj === "string" ? detailObj : JSON.stringify(detailObj, null, 2);
+  box.classList.add("show");
+}
+
+function clearAiError() {
+  const box = document.getElementById("aiErrorDetail");
+  box.textContent = "";
+  box.classList.remove("show");
+}
+
 function extractText(data) {
   if (!data) return "";
   if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text;
@@ -706,46 +730,41 @@ function extractText(data) {
     if (t.trim()) return t;
   }
   if (Array.isArray(data.candidates)) {
-    const t = data.candidates
-      .flatMap(c => c?.content?.parts || [])
-      .map(p => p?.text || "")
-      .join("");
+    const t = data.candidates.flatMap(c => c?.content?.parts || []).map(p => p?.text || "").join("");
     if (t.trim()) return t;
   }
   return "";
 }
 
-function extractJsonObject(text) {
-  const cleaned = String(text || "").replace(/```json|```/gi, "").trim();
-  const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-  if (start === -1 || end === -1 || end < start) {
-    throw new Error("AIの返答からJSONが見つかりませんでした。");
-  }
-  return JSON.parse(cleaned.slice(start, end + 1));
-}
-
 async function runReceiptAI() {
+  clearAiError();
   const st = document.getElementById("aiStatus");
+  const endpoint = "https://googleapis.com";
   if (!state.apiKey) {
-    st.textContent = "「固定費・設定」タブで Gemini API キーを保存してください。";
+    showAiError("APIキーが未設定です。「固定費・設定」タブで保存してください。", {
+      reason: "MISSING_API_KEY",
+      model: GEMINI_MODEL
+    });
     return;
   }
   if (!loadedImg) {
-    st.textContent = "先にレシート写真を選んでください。";
+    showAiError("レシート画像が読み込まれていません。上の「📷 レシート撮影」から選んでください。", {
+      reason: "NO_IMAGE_LOADED"
+    });
     return;
   }
   const base64 = document.getElementById("previewCanvas").toDataURL("image/jpeg", 0.85).split(",")[1];
   st.textContent = "解析中...";
   const prompt = [
     "日本のレシート画像から日付・店名・合計・品目を抽出し、JSONのみ返してください。",
-    '形式: {"date":"YYYY-MM-DD","store":"店名","total":1000,"items":[{"name":"品名","amount":100,"category":"食費"}]}',
-    `category候補: ${CATEGORIES.filter(c => c !== "収入").join(" / ")}`,
+    '形式: {"date":"YYYY-MM-DD","store":"店名","total":1000,"items":[{"name":"品名","amount":100,"category":"食品"}]}',
+    "category候補: " + CATEGORIES.filter(c => c !== "収入").join(" / "),
     "判別できない品目は その他 にし、値引きはマイナス数値にしてください。"
   ].join("\n");
 
+  let raw = "";
   try {
-    const res = await fetch("https://googleapis.com", {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -760,20 +779,37 @@ async function runReceiptAI() {
         ]
       })
     });
-    const raw = await res.text();
+    raw = await res.text();
     if (!res.ok) {
-      st.textContent = `解析エラー (${res.status}): ${raw.slice(0, 300)}`;
+      showAiError("AI解析エラー（HTTP " + res.status + " " + (res.statusText || "") + "）", {
+        endpoint,
+        model: GEMINI_MODEL,
+        status: res.status,
+        statusText: res.statusText,
+        responseBody: raw
+      });
       return;
     }
-    const parsed = extractJsonObject(extractText(JSON.parse(raw)));
-    if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) {
+    const respObj = JSON.parse(raw);
+    const extracted = extractText(respObj);
+    const cleaned = extracted.replace(/```json|```/gi, "").trim();
+    const s = cleaned.indexOf("{");
+    const e = cleaned.lastIndexOf("}");
+    if (s === -1 || e === -1 || e < s) {
+      showAiError("AIの返答からJSONを取り出せませんでした。", {
+        model: GEMINI_MODEL,
+        extractedText: extracted,
+        rawResponse: raw.slice(0, 1500)
+      });
+      return;
+    }
+    const parsed = JSON.parse(cleaned.slice(s, e + 1));
+    const dateRe = new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+    if (parsed.date && dateRe.test(parsed.date)) {
       document.getElementById("eDate").value = parsed.date;
     }
-    if (parsed.store) {
-      document.getElementById("eStore").value = parsed.store;
-    }
-    const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
-    draftItems = rawItems.map(it => ({
+    if (parsed.store) document.getElementById("eStore").value = parsed.store;
+    draftItems = (Array.isArray(parsed.items) ? parsed.items : []).map(it => ({
       name: String(it?.name || "品目"),
       amount: String(toYenNumber(it?.amount)),
       category: CATEGORIES.includes(it?.category) ? it.category : "その他"
@@ -782,11 +818,16 @@ async function runReceiptAI() {
       document.getElementById("eTotal").value = String(toYenNumber(parsed.total));
     }
     renderDraftItems();
-    st.textContent = draftItems.length
-      ? `${draftItems.length} 件を下書きに入力しました。内容を確認して「端末内に保存する」を押してください。`
-      : "品目行は空でしたが、合計金額を下書きに入れました。確認して保存してください。";
+    st.textContent = draftItems.length + " 件を下書きに入力しました。内容を確認して「端末内に保存する」を押してください。";
   } catch (err) {
-    st.textContent = `失敗: ${err.message || err}`;
+    showAiError("通信または解析処理で例外が発生しました: " + (err.message || err), {
+      name: err?.name || "Error",
+      message: err?.message || String(err),
+      endpoint,
+      model: GEMINI_MODEL,
+      imageBase64Length: base64.length,
+      rawResponseSnippet: raw.slice(0, 1000)
+    });
   }
 }
 
@@ -818,12 +859,11 @@ function renderStats() {
     }
   }
   const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1])
-    .map(([k, v]) => `<div class="list-row"><span>${esc(k)}</span><strong>${yen(v)}</strong></div>`).join("");
-  document.getElementById("statsBody").innerHTML = `
-    <div class="list-row"><span>収入合計</span><strong class="inc">${yen(totalInc)}</strong></div>
-    <div class="list-row"><span>支出合計</span><strong class="exp">${yen(totalExp)}</strong></div>
-    ${rows || '<div class="note" style="margin-top:8px;">対象期間の支出はありません。</div>'}
-  `;
+    .map(([k, v]) => '<div class="list-row"><span>' + esc(k) + '</span><strong>' + yen(v) + '</strong></div>').join("");
+  document.getElementById("statsBody").innerHTML =
+    '<div class="list-row"><span>収入合計</span><strong class="inc">' + yen(totalInc) + '</strong></div>' +
+    '<div class="list-row"><span>支出合計</span><strong class="exp">' + yen(totalExp) + '</strong></div>' +
+    (rows || '<div class="note" style="margin-top:8px;">対象期間の支出はありません。</div>');
 }
 
 function billingDateFor(dateStr, card) {
@@ -851,32 +891,28 @@ function renderCardReconcile() {
       sums[bd] = (sums[bd] || 0) + it.amount;
     }
     const keys = Object.keys(sums).sort();
-    const closeText = card.closeDay === 0 ? "月末締め" : `${card.closeDay}日締め`;
-    return `
-      <div style="padding:8px 0;border-bottom:1px solid var(--line);">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong>${esc(card.name)}</strong>
-          <span class="badge">${closeText} / ${card.payDay}日払</span>
-        </div>
-        ${keys.length ? keys.map(k => `<div class="list-row"><span>引落予定 ${k}</span><strong>${yen(sums[k])}</strong></div>`).join("") : '<div class="note" style="margin:6px 0 0;">該当する利用はありません。</div>'}
-      </div>`;
+    const closeText = card.closeDay === 0 ? "月末締め" : card.closeDay + "日締め";
+    const rowsHtml = keys.length
+      ? keys.map(k => '<div class="list-row"><span>引落予定 ' + k + '</span><strong>' + yen(sums[k]) + '</strong></div>').join("")
+      : '<div class="note" style="margin:6px 0 0;">該当する利用はありません。</div>';
+    return '<div style="padding:8px 0;border-bottom:1px solid var(--line);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+      '<strong>' + esc(card.name) + '</strong>' +
+      '<span class="badge">' + closeText + ' / ' + card.payDay + '日払</span></div>' +
+      rowsHtml + '</div>';
   }).join("");
 }
 
 function renderTemplates() {
   const box = document.getElementById("tplList");
   const labelMap = { monthly: "毎月", bimonthly: "隔月（2ヶ月毎）", yearly: "年1回" };
-  box.innerHTML = state.templates.map(t => `
-    <div class="list-row">
-      <div>
-        <strong>${esc(t.name)}</strong> <span class="badge">${labelMap[t.cycle] || t.cycle}</span>
-        <div style="font-size:11px;color:var(--muted);">${t.month}月基準 / ${t.day}日 / ${esc(t.method)}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <strong>${yen(t.amount)}</strong>
-        <button type="button" class="del-btn" data-del-tpl="${t.id}">削除</button>
-      </div>
-    </div>`).join("");
+  box.innerHTML = state.templates.map(t =>
+    '<div class="list-row"><div><strong>' + esc(t.name) + '</strong> <span class="badge">' +
+    (labelMap[t.cycle] || t.cycle) + '</span><div style="font-size:11px;color:var(--muted);">' +
+    t.month + '月基準 / ' + t.day + '日 / ' + esc(t.method) + '</div></div>' +
+    '<div style="display:flex;align-items:center;gap:6px;"><strong>' + yen(t.amount) +
+    '</strong><button type="button" class="del-btn" data-del-tpl="' + t.id + '">削除</button></div></div>'
+  ).join("");
   box.querySelectorAll("[data-del-tpl]").forEach(b => {
     b.addEventListener("click", async () => {
       state.templates = state.templates.filter(x => x.id !== b.dataset.delTpl);
@@ -887,21 +923,36 @@ function renderTemplates() {
 }
 
 function renderAll() {
-  renderCalendar();
+  renderSummaryAndCalendar();
+  renderCategorySection();
   renderStats();
   renderCardReconcile();
   renderTemplates();
 }
 
 function populateSelects() {
-  document.getElementById("eBaseCategory").innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
-  const mHtml = PAYMENT_METHODS.map(m => `<option value="${m}">${m}</option>`).join("");
+  document.getElementById("eBaseCategory").innerHTML = CATEGORIES.map(c => '<option value="' + c + '">' + c + '</option>').join("");
+  const mHtml = PAYMENT_METHODS.map(m => '<option value="' + m + '">' + m + '</option>').join("");
   document.getElementById("eMethod").innerHTML = mHtml;
   document.getElementById("tplMethod").innerHTML = mHtml;
 }
 
 function bindEvents() {
-  document.getElementById("versionFooter").textContent = `バージョン: ${APP_VERSION} / 作成日時: ${BUILD_DATETIME}`;
+  document.getElementById("versionFooter").textContent = "バージョン: " + APP_VERSION + " / 作成日時: " + BUILD_DATETIME;
+
+  document.getElementById("forceReloadBtn").addEventListener("click", async () => {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    const url = new URL(location.href);
+    url.searchParams.set("v", String(Date.now()));
+    location.replace(url.toString());
+  });
+
+  document.getElementById("cardSummaryTile").addEventListener("click", () => {
+    document.getElementById("cardBreakdownBox").classList.toggle("open");
+  });
 
   document.querySelectorAll("nav.bottom-nav button").forEach(btn => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -912,9 +963,6 @@ function bindEvents() {
   });
   document.getElementById("quickManualBtn").addEventListener("click", () => {
     switchTab("tab-entry");
-  });
-  document.getElementById("pickImageBtn").addEventListener("click", () => {
-    document.getElementById("receiptFileInput").click();
   });
   document.getElementById("receiptFileInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
@@ -973,7 +1021,7 @@ function bindEvents() {
       document.getElementById("saveStatus").textContent = "合計金額または品物を入力してください。";
       return;
     }
-    state.records.push({ id: `rec_${Date.now()}`, date, store, method, kindMemo, items });
+    state.records.push({ id: "rec_" + Date.now(), date, store, method, kindMemo, items });
     selectedDate = date;
     const [ry, rm] = date.split("-").map(Number);
     if (ry && rm) { viewYear = ry; viewMonth = rm; }
@@ -982,7 +1030,7 @@ function bindEvents() {
     document.getElementById("eTotal").value = "";
     renderDraftItems();
     await persist();
-    document.getElementById("saveStatus").textContent = `${date} に保存しました。`;
+    document.getElementById("saveStatus").textContent = date + " に保存しました。";
     renderAll();
   });
 
@@ -999,7 +1047,7 @@ function bindEvents() {
     const amount = toYenNumber(document.getElementById("tplAmount").value);
     if (!name || !amount) return;
     state.templates.push({
-      id: `tpl_${Date.now()}`,
+      id: "tpl_" + Date.now(),
       name,
       amount,
       cycle: document.getElementById("tplCycle").value,
@@ -1023,7 +1071,7 @@ function bindEvents() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `my-kakeibo-${APP_VERSION}.json`;
+    a.download = "my-kakeibo-" + APP_VERSION + ".json";
     a.click();
   });
   document.getElementById("importJsonInput").addEventListener("change", (e) => {

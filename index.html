@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f766e">
-  <title>マイ家計簿 v2.3</title>
+  <title>マイ家計簿 V2.4</title>
   <style>
     :root {
       --teal: #0f766e;
       --teal-dark: #115e59;
-      --teal-soft: #e6f4f1;
+      --teal-soft: #dff2ee;
       --amber: #f59e0b;
       --amber-dark: #d97706;
       --danger: #b91c1c;
-      --bg: #f3f6f6;
-      --card: #ffffff;
-      --line: #d4e0df;
-      --text: #162322;
-      --muted: #526361;
+      --bg: #dfecea;
+      --card: #f9fcfb;
+      --line: #bdd1ce;
+      --text: #132220;
+      --muted: #455956;
       --radius: 12px;
     }
 
@@ -32,12 +32,12 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
-      font-size: 15px;
+      font-size: 16.5px;
       line-height: 1.45;
     }
 
     body {
-      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+      padding-bottom: calc(34px + env(safe-area-inset-bottom));
     }
 
     button, input, select {
@@ -50,9 +50,14 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       background: #fff;
-      min-height: 44px;
-      padding: 8px 12px;
-      font-weight: 600;
+      min-height: 48px;
+      padding: 8px 10px;
+      font-weight: 700;
+      font-size: 16.5px;
+      line-height: 1.25;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     button:active {
@@ -69,11 +74,13 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      min-height: 44px;
+      height: 46px;
+      min-height: 46px;
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: 10px;
       background: #fff;
+      font-size: 16px;
       appearance: none;
       -webkit-appearance: none;
     }
@@ -85,7 +92,7 @@
     .app-header {
       background: linear-gradient(135deg, var(--teal), var(--teal-dark));
       color: #fff;
-      padding: calc(16px + env(safe-area-inset-top)) 14px 12px;
+      padding: calc(16px + env(safe-area-inset-top)) 12px 12px;
     }
 
     .header-top {
@@ -93,47 +100,51 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 40px;
+      min-height: 44px;
     }
 
     .header-top h1 {
       margin: 0;
-      font-size: 21px;
+      font-size: 24px;
       letter-spacing: 0.02em;
     }
 
-    .btn-reload {
+    .header-ver {
       position: absolute;
-      right: 0;
+      right: 2px;
       top: 50%;
       transform: translateY(-50%);
+      font-size: 14px;
+      font-weight: 800;
+      color: #e6fbf7;
       background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.35);
-      min-height: 36px;
-      padding: 4px 10px;
-      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 999px;
+      padding: 3px 10px;
+      line-height: 1.2;
       white-space: nowrap;
     }
 
     .tab-bar {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
       margin-top: 12px;
     }
 
     .tab-btn {
-      min-height: 40px;
-      padding: 4px 2px;
-      font-size: 11px;
+      min-height: 48px;
+      padding: 5px 4px;
+      font-size: 15px;
+      line-height: 1.18;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
       color: #e9fbf8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
     .tab-btn.active {
@@ -153,20 +164,20 @@
       background: var(--amber);
       color: #fff;
       border-color: var(--amber-dark);
-      min-height: 48px;
-      font-size: 15px;
+      min-height: 54px;
+      font-size: 17.5px;
     }
 
     .btn-manual {
       background: #fff;
       color: #1d4ed8;
       border-color: #bfdbfe;
-      min-height: 48px;
-      font-size: 15px;
+      min-height: 54px;
+      font-size: 17.5px;
     }
 
     main {
-      padding: 10px 12px 0;
+      padding: 10px 8px 0;
       max-width: 720px;
       margin: 0 auto;
     }
@@ -183,42 +194,50 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 12px;
-      margin-bottom: 10px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 50, 46, 0.06);
     }
 
     .card h2 {
-      margin: 0 0 8px;
-      font-size: 16px;
+      margin: 0 0 10px;
+      font-size: 18px;
       color: var(--teal-dark);
     }
 
     .muted {
       color: var(--muted);
-      font-size: 13px;
+      font-size: 14px;
     }
     .field {
       margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
     }
 
     .field label {
       display: block;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--muted);
       margin-bottom: 4px;
-      font-weight: 600;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
+      align-items: end;
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
+      align-items: end;
     }
 
     .btn-primary {
@@ -228,7 +247,7 @@
     }
 
     .btn-sub {
-      background: #edf2f2;
+      background: #e6efed;
       color: var(--text);
       border-color: var(--line);
     }
@@ -237,6 +256,63 @@
       background: #fef2f2;
       color: var(--danger);
       border-color: #fecaca;
+    }
+
+    .settings-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-menu-btn {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    .settings-menu-btn.danger-item {
+      color: var(--danger);
+      border-color: #f5bcbc;
+      background: #fff8f8;
+    }
+
+    .settings-menu-btn .arrow {
+      font-size: 16px;
+      color: var(--muted);
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    .settings-version-row {
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      background: #eef6f4;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      line-height: 1.35;
+    }
+
+    .card-item-selected {
+      background: var(--teal-soft);
+      border-radius: 10px;
+      padding-left: 8px;
+      padding-right: 8px;
     }
 
     .cal-nav {
@@ -253,14 +329,15 @@
     }
 
     .cal-nav button {
-      min-width: 38px;
-      min-height: 38px;
+      min-width: 42px;
+      min-height: 42px;
       padding: 4px 8px;
+      font-size: 18px;
     }
 
     .cal-month-label {
-      font-weight: 700;
-      font-size: 16px;
+      font-weight: 800;
+      font-size: 18px;
       white-space: nowrap;
     }
 
@@ -268,12 +345,12 @@
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 3px;
+      gap: 2px;
     }
 
     .cal-weekdays div {
       text-align: center;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       padding: 4px 0;
       color: var(--muted);
@@ -291,11 +368,11 @@
     }
 
     .cal-cell {
-      min-height: 62px;
+      min-height: 66px;
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 3px;
-      background: #fff;
+      border-radius: 7px;
+      padding: 3px 1px;
+      background: #ffffff;
       text-align: left;
       display: flex;
       flex-direction: column;
@@ -305,35 +382,52 @@
       font-weight: 400;
     }
 
+    .cal-cell.sat {
+      background: #e6f3fc;
+      border-color: #b8dbf5;
+    }
+
+    .cal-cell.sun,
+    .cal-cell.holiday {
+      background: #fdece6;
+      border-color: #f4c7b8;
+    }
+
     .cal-cell.other {
-      background: #f6f8f8;
-      opacity: 0.55;
+      opacity: 0.48;
     }
 
     .cal-cell.selected {
-      border: 2px solid var(--teal);
-      background: var(--teal-soft);
+      border: 2.5px solid var(--teal);
+      background: #ccebe4;
     }
 
     .cal-day {
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.2;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.15;
+      padding-left: 2px;
     }
 
     .cal-sum {
-      font-size: 10px;
-      font-weight: 700;
+      font-size: clamp(9px, 2.45vw, 11.5px);
+      font-weight: 800;
       color: var(--teal-dark);
-      margin-top: 2px;
-      word-break: break-all;
+      margin-top: 3px;
+      line-height: 1.15;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      text-align: right;
     }
 
     .cal-items {
-      font-size: 9px;
+      font-size: 10px;
       line-height: 1.2;
       color: var(--text);
       margin-top: 2px;
+      padding: 0 1px;
     }
 
     .cal-items div {
@@ -345,12 +439,12 @@
     .summary-box {
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 10px;
-      background: #fafcfc;
+      padding: 11px;
+      background: #ffffff;
     }
 
     .summary-amount {
-      font-size: 20px;
+      font-size: 23px;
       font-weight: 800;
       margin-top: 2px;
     }
@@ -385,29 +479,8 @@
       top: 8px;
       z-index: 15;
       width: 100%;
-      min-height: 48px;
+      min-height: 52px;
       margin: 8px 0;
-    }
-
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0;
-    }
-
-    .chip {
-      min-height: 36px;
-      padding: 4px 10px;
-      font-size: 13px;
-      border-radius: 999px;
-      background: #f1f5f5;
-    }
-
-    .chip.active {
-      background: var(--teal);
-      color: #fff;
-      border-color: var(--teal-dark);
     }
 
     .list-row {
@@ -415,9 +488,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--line);
-      font-size: 14px;
+      font-size: 15.5px;
     }
 
     .list-row:last-child {
@@ -428,7 +501,7 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.56);
       display: none;
       align-items: flex-start;
       justify-content: center;
@@ -443,7 +516,7 @@
       width: 100%;
       max-width: 680px;
       max-height: calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-      background: #fff;
+      background: var(--card);
       border-radius: 14px;
       display: flex;
       flex-direction: column;
@@ -460,7 +533,7 @@
 
     .modal-header h2 {
       margin: 0;
-      font-size: 16px;
+      font-size: 18px;
       color: var(--teal-dark);
     }
 
@@ -471,9 +544,13 @@
       margin-top: 8px;
     }
 
+    .modal-actions.single {
+      grid-template-columns: 1fr;
+    }
+
     .modal-actions button,
     .btn-add-row {
-      min-height: 46px;
+      min-height: 50px;
     }
 
     .modal-body {
@@ -485,15 +562,15 @@
 
     .item-edit-row {
       display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr) minmax(0, 0.9fr) 40px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 0.9fr) 42px;
       gap: 5px;
       align-items: center;
       margin-bottom: 8px;
     }
 
     .btn-del-mini {
-      min-width: 40px;
-      min-height: 44px;
+      min-width: 42px;
+      min-height: 46px;
       padding: 0;
       color: var(--danger);
       border-color: #fecaca;
@@ -508,6 +585,16 @@
       border-color: var(--teal);
     }
 
+    .warn-box {
+      border: 1px solid #f5bcbc;
+      background: #fff5f5;
+      color: #7f1d1d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -517,14 +604,12 @@
   <header class="app-header">
     <div class="header-top">
       <h1>マイ家計簿</h1>
-      <button id="reloadBtn" type="button" class="btn-reload">↻ 最新反映</button>
+      <span class="header-ver">V2.4</span>
     </div>
     <nav class="tab-bar" aria-label="メインメニュー">
       <button type="button" class="tab-btn active" data-tab="calendar">カレンダー</button>
-      <button type="button" class="tab-btn" data-tab="capture">登録・読取</button>
       <button type="button" class="tab-btn" data-tab="summary">集計</button>
       <button type="button" class="tab-btn" data-tab="cards">カード突合</button>
-      <button type="button" class="tab-btn" data-tab="fixed">固定費</button>
       <button type="button" class="tab-btn" data-tab="settings">設定</button>
     </nav>
     <div class="quick-actions">
@@ -563,7 +648,7 @@
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
           <h2 id="selectedDateHeading" style="margin:0;">品目 2026-12-30</h2>
-          <button id="deleteDayBtn" type="button" class="btn-danger" style="min-height:38px;font-size:12px;">この日を全体削除</button>
+          <button id="deleteDayBtn" type="button" class="btn-danger" style="min-height:44px;font-size:14.5px;">この日を<br>全体削除</button>
         </div>
         <div id="dayEntriesList"></div>
       </div>
@@ -577,11 +662,11 @@
         <div class="grid-2">
           <div class="summary-box">
             <div class="muted">現金・電子マネー</div>
-            <div id="monthCashOut" class="summary-amount" style="font-size:17px;">¥0</div>
+            <div id="monthCashOut" class="summary-amount" style="font-size:18px;">¥0</div>
           </div>
           <button id="monthCardBox" type="button" class="summary-box" style="text-align:left;width:100%;">
-            <div class="muted">クレジットカード利用（タップで内訳）</div>
-            <div id="monthCardOut" class="summary-amount" style="font-size:17px;">¥0</div>
+            <div class="muted">クレジットカード利用<br>（タップで内訳）</div>
+            <div id="monthCardOut" class="summary-amount" style="font-size:18px;">¥0</div>
           </button>
         </div>
         <div id="cardBreakdown" class="hidden" style="margin-top:8px;"></div>
@@ -610,7 +695,7 @@
 
     <section id="tab-summary" class="tab-panel">
       <div class="card">
-        <h2>集計（日付範囲・品目の複数選択）</h2>
+        <h2>集計（期間指定）</h2>
         <div class="grid-2">
           <div class="field">
             <label for="sumStartDate">開始日</label>
@@ -621,12 +706,6 @@
             <input id="sumEndDate" type="date">
           </div>
         </div>
-        <div class="muted">集計する品目（複数選択可）</div>
-        <div style="display:flex;gap:6px;margin-top:6px;">
-          <button id="sumSelectAllBtn" type="button" class="btn-sub" style="min-height:36px;font-size:12px;">すべて選択</button>
-          <button id="sumClearAllBtn" type="button" class="btn-sub" style="min-height:36px;font-size:12px;">全解除</button>
-        </div>
-        <div id="sumCatChips" class="chip-wrap"></div>
         <div id="sumResultBox" class="summary-box"></div>
       </div>
     </section>
@@ -651,117 +730,38 @@
         </div>
         <div id="reconcileResult"></div>
       </div>
-
-      <div class="card">
-        <h2>使用カードの登録（締め日・支払日・取得方法）</h2>
-        <div class="field">
-          <label for="newCardName">カード名</label>
-          <input id="newCardName" type="text" placeholder="例：イオンカード">
-        </div>
-        <div class="field">
-          <label for="newCardMethod">既定の取得方法</label>
-          <select id="newCardMethod">
-            <option value="image">明細画像（AI解析）</option>
-            <option value="csv">CSVファイル</option>
-          </select>
-        </div>
-        <div class="grid-3">
-          <div class="field">
-            <label for="newCardClose">締め日（1〜28 / 31=月末）</label>
-            <input id="newCardClose" type="number" min="1" max="31" value="31">
-          </div>
-          <div class="field">
-            <label for="newCardPayMonth">支払月</label>
-            <select id="newCardPayMonth">
-              <option value="1">翌月払い</option>
-              <option value="2">翌々月払い</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="newCardPayDay">支払日（1〜28 / 31=月末）</label>
-            <input id="newCardPayDay" type="number" min="1" max="31" value="27">
-          </div>
-        </div>
-        <button id="addCardBtn" type="button" class="btn-primary" style="width:100%;">カードを追加</button>
-        <div id="registeredCardsList" style="margin-top:8px;"></div>
-      </div>
-    </section>
-
-    <section id="tab-fixed" class="tab-panel">
-      <div class="card">
-        <h2>公共料金・年1回払いテンプレート（クレジット対応）</h2>
-        <p class="muted" style="margin-top:0;">毎月・隔月・年1回（NHK受信料など）を登録でき、カード払いにすると突合にも自動反映されます。</p>
-        <div class="grid-2">
-          <div class="field">
-            <label for="fixedName">項目名</label>
-            <input id="fixedName" type="text" placeholder="例：NHK受信料">
-          </div>
-          <div class="field">
-            <label for="fixedAmount">金額（円）</label>
-            <input id="fixedAmount" type="number" min="0" placeholder="12276">
-          </div>
-        </div>
-        <div class="grid-3">
-          <div class="field">
-            <label for="fixedCycle">周期</label>
-            <select id="fixedCycle">
-              <option value="monthly">毎月</option>
-              <option value="bimonthly">隔月（2ヶ月毎）</option>
-              <option value="yearly">年1回</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="fixedBaseMonth">基準月（1〜12）</label>
-            <input id="fixedBaseMonth" type="number" min="1" max="12" value="12">
-          </div>
-          <div class="field">
-            <label for="fixedDay">引落日（1〜31）</label>
-            <input id="fixedDay" type="number" min="1" max="31" value="25">
-          </div>
-        </div>
-        <div class="field">
-          <label for="fixedPayMethod">支払方法</label>
-          <select id="fixedPayMethod"></select>
-        </div>
-        <button id="addFixedBtn" type="button" class="btn-primary" style="width:100%;">テンプレート追加</button>
-        <div id="fixedList" style="margin-top:8px;"></div>
-      </div>
     </section>
 
     <section id="tab-settings" class="tab-panel">
       <div class="card">
-        <h2>表示・操作確認の設定</h2>
-        <div class="field">
-          <label for="calDisplayMode">カレンダーの日付マス表示</label>
-          <select id="calDisplayMode">
-            <option value="total">合計金額のみ</option>
-            <option value="items">品目ごとに表示（上位3件＋他○件・合計なし）</option>
-          </select>
+        <h2>設定</h2>
+        <div class="settings-menu">
+          <button id="openCardRegBtn" type="button" class="settings-menu-btn">
+            <span>カード登録</span><span class="arrow">›</span>
+          </button>
+          <button id="openFixedRegBtn" type="button" class="settings-menu-btn">
+            <span>固定費登録</span><span class="arrow">›</span>
+          </button>
+          <button id="openActionSetBtn" type="button" class="settings-menu-btn">
+            <span>動作設定</span><span class="arrow">›</span>
+          </button>
+          <button id="openAiKeyBtn" type="button" class="settings-menu-btn">
+            <span>AI解析キー登録</span><span class="arrow">›</span>
+          </button>
+          <button id="openBackupBtn" type="button" class="settings-menu-btn">
+            <span>バックアップ</span><span class="arrow">›</span>
+          </button>
+          <button id="openCatMgrBtn" type="button" class="settings-menu-btn">
+            <span>品目の追加・削除</span><span class="arrow">›</span>
+          </button>
+          <button id="openPurgeBtn" type="button" class="settings-menu-btn danger-item">
+            <span>過去データ一括削除・完全初期化</span><span class="arrow">›</span>
+          </button>
+          <div class="settings-version-row">バージョン：2.5　作成日時 2026/12/31 20:25</div>
+          <button id="reloadBtn" type="button" class="settings-menu-btn">
+            <span>↻ 最新反映</span><span class="arrow">›</span>
+          </button>
         </div>
-        <label style="display:flex;align-items:center;gap:8px;min-height:44px;">
-          <input id="confirmBeforeEdit" type="checkbox" checked style="width:20px;height:20px;">
-          <span>削除・内容変更の前に確認メッセージを表示する</span>
-        </label>
-      </div>
-
-      <div class="card">
-        <h2>レシート・カード明細AI解析の設定（Gemini API）</h2>
-        <p class="muted" style="margin-top:0;">キーはこの端末内だけに保存されます。解析ボタンを押したときだけ画像を送信します。</p>
-        <div class="field">
-          <label for="geminiApiKey">Gemini API キー</label>
-          <input id="geminiApiKey" type="password" placeholder="AIza...">
-        </div>
-        <button id="saveApiKeyBtn" type="button" class="btn-primary" style="width:100%;">キーを端末内に保存</button>
-      </div>
-
-      <div class="card">
-        <h2>バックアップ（JSON書き出し・復元）</h2>
-        <div class="grid-2">
-          <button id="exportJsonBtn" type="button" class="btn-sub">JSONを書き出す</button>
-          <button id="importJsonBtn" type="button" class="btn-sub">JSONを読み込む</button>
-          <input id="importJsonInput" type="file" accept="application/json" class="hidden">
-        </div>
-        <p class="muted" style="margin:10px 0 0;">バージョン: v2.3 / 作成日時: 2026-12-31 19:26 JST</p>
       </div>
     </section>
   </main>
@@ -769,7 +769,7 @@
   <div id="loadingOverlay" class="modal-backdrop" aria-live="polite">
     <div class="modal-sheet" style="max-width:360px;margin-top:20vh;">
       <div class="modal-body" style="text-align:center;">
-        <div style="font-weight:700;font-size:16px;">AIで解析中です…</div>
+        <div style="font-weight:700;font-size:17px;">AIで解析中です…</div>
         <div id="loadingStage" class="muted" style="margin-top:6px;">準備中</div>
         <div id="loadingElapsed" style="font-weight:700;margin-top:4px;">0.0秒経過</div>
       </div>
@@ -843,6 +843,228 @@
       </div>
     </div>
   </div>
+
+  <div id="cardRegModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>カード登録</h2>
+        <div class="modal-actions single">
+          <button type="button" class="btn-sub" data-close-modal="cardRegModal">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="newCardName">カード名</label>
+          <input id="newCardName" type="text" placeholder="例：イオンカード">
+        </div>
+        <div class="field">
+          <label for="newCardMethod">既定の取得方法</label>
+          <select id="newCardMethod">
+            <option value="image">明細画像（AI解析）</option>
+            <option value="csv">CSVファイル</option>
+          </select>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="newCardClose">締め日</label>
+            <select id="newCardClose"></select>
+          </div>
+          <div class="field">
+            <label for="newCardPayMonth">支払月</label>
+            <select id="newCardPayMonth">
+              <option value="0">当月</option>
+              <option value="1" selected>翌月</option>
+              <option value="2">翌々月</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newCardPayDay">支払日</label>
+            <select id="newCardPayDay"></select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="addCardBtn" type="button" class="btn-primary" style="flex:1;">カードを追加</button>
+          <button id="cancelCardEditBtn" type="button" class="btn-sub hidden">新規に戻す</button>
+        </div>
+        <div class="muted" style="margin-top:12px;">登録済みカード（「編集」で内容を変更できます）</div>
+        <div id="registeredCardsList" style="margin-top:4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="fixedRegModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>固定費登録</h2>
+        <div class="modal-actions single">
+          <button type="button" class="btn-sub" data-close-modal="fixedRegModal">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="muted" style="margin-top:0;">毎月・隔月・年1回（NHK受信料など）を登録でき、カード払いにすると突合にも自動反映されます。</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="fixedName">項目名</label>
+            <input id="fixedName" type="text" placeholder="例：NHK受信料">
+          </div>
+          <div class="field">
+            <label for="fixedAmount">金額（円）</label>
+            <input id="fixedAmount" type="number" min="0" placeholder="12276">
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="fixedCycle">周期</label>
+            <select id="fixedCycle">
+              <option value="monthly">毎月</option>
+              <option value="bimonthly">隔月</option>
+              <option value="yearly">年1回</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fixedBaseMonth">基準月</label>
+            <input id="fixedBaseMonth" type="number" min="1" max="12" value="12">
+          </div>
+          <div class="field">
+            <label for="fixedDay">引落日</label>
+            <input id="fixedDay" type="number" min="1" max="31" value="25">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fixedPayMethod">支払方法</label>
+          <select id="fixedPayMethod"></select>
+        </div>
+        <button id="addFixedBtn" type="button" class="btn-primary" style="width:100%;">テンプレート追加</button>
+        <div id="fixedList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="actionSetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>動作設定</h2>
+        <div class="modal-actions single">
+          <button type="button" class="btn-sub" data-close-modal="actionSetModal">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="calDisplayMode">カレンダーの日付マス表示</label>
+          <select id="calDisplayMode">
+            <option value="total">合計金額のみ</option>
+            <option value="items">品目ごとに表示（上位3件＋他○件・合計なし）</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;min-height:48px;">
+          <input id="confirmBeforeEdit" type="checkbox" checked style="width:22px;height:22px;flex-shrink:0;">
+          <span>削除・内容変更の前に確認メッセージを表示する</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="aiKeyModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>AI解析キー登録</h2>
+        <div class="modal-actions single">
+          <button type="button" class="btn-sub" data-close-modal="aiKeyModal">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="muted" style="margin-top:0;">キーはこの端末内だけに保存されます。解析ボタンを押したときだけ画像を送信します。</p>
+        <div class="field">
+          <label for="geminiApiKey">Gemini API キー</label>
+          <input id="geminiApiKey" type="password" placeholder="AIza...">
+        </div>
+        <button id="saveApiKeyBtn" type="button" class="btn-primary" style="width:100%;">キーを端末内に保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="backupModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>バックアップ</h2>
+        <div class="modal-actions single">
+          <button type="button" class="btn-sub" data-close-modal="backupModal">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <button id="exportJsonBtn" type="button" class="btn-sub">JSONを<br>書き出す</button>
+          <button id="importJsonBtn" type="button" class="btn-sub">JSONを<br>読み込む</button>
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden">
+        </div>
+        <p class="muted" style="margin:12px 0 0;">バージョン：2.5　作成日時 2026/12/31 20:25</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="catMgrModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>品目の追加・削除</h2>
+        <div class="modal-actions single">
+          <button type="button" class="btn-sub" data-close-modal="catMgrModal">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="muted" style="margin-top:0;">削除した品目に紐づいていた既存データは自動で「その他」に変更されます。「その他」は削除できません。</p>
+        <div class="field">
+          <label for="newCatName">新しい品目名</label>
+          <input id="newCatName" type="text" placeholder="例：ペット・車">
+        </div>
+        <button id="addCatBtn" type="button" class="btn-primary" style="width:100%;">品目を追加</button>
+        <div id="catMgrList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="purgeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>過去データ一括削除・完全初期化</h2>
+        <div class="modal-actions single">
+          <button type="button" class="btn-sub" data-close-modal="purgeModal">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <h2 style="font-size:16px;margin:0 0 8px;color:var(--teal-dark);">期間指定で一括削除</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="purgeFrom">FROM（開始日）</label>
+            <input id="purgeFrom" type="date">
+          </div>
+          <div class="field">
+            <label for="purgeTo">TO（終了日）</label>
+            <input id="purgeTo" type="date">
+          </div>
+        </div>
+        <button id="purgeRangeAskBtn" type="button" class="btn-danger" style="width:100%;">指定期間のデータを削除（確認画面へ）</button>
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;">
+        <h2 style="font-size:16px;margin:0 0 8px;color:var(--danger);">完全初期化</h2>
+        <p class="muted" style="margin-top:0;">登録データ・固定費・カード・設定を初期化し、品目は初期10項目に戻します（APIキーは保護されます）。</p>
+        <button id="purgeAllAskBtn" type="button" class="btn-danger" style="width:100%;">完全初期化を実行（確認画面へ）</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dangerConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width:460px;margin-top:12vh;">
+      <div class="modal-header">
+        <h2 id="dangerConfirmTitle" style="color:var(--danger);">削除の最終確認</h2>
+        <div class="modal-actions">
+          <button id="dangerCancelBtn" type="button" class="btn-sub">やめる</button>
+          <button id="dangerExecBtn" type="button" class="btn-danger">本当に削除する</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="dangerConfirmMsg" class="warn-box"></div>
+      </div>
+    </div>
+  </div>
   <script>
     (() => {
       "use strict";
@@ -857,9 +1079,10 @@
       const LS_CUT_PERCENT = "kakeibo_cut_percent";
       const LS_CONFIRM = "kakeibo_confirm_actions";
       const LS_CAL_DISPLAY = "kakeibo_cal_display";
+      const LS_CATEGORIES = "kakeibo_categories";
 
-      const CATEGORIES = [
-        "食費", "日用品", "衣類", "医療", "光熱費", "通信費", "交際・娯楽", "その他"
+      const DEFAULT_CATEGORIES = [
+        "食費", "日用品", "衣類", "医療費", "光熱費", "通信費", "交際・娯楽費", "交通費", "趣味", "その他"
       ];
 
       const HOLIDAYS = new Set([
@@ -887,12 +1110,37 @@
       let entries = [];
       let templates = [];
       let cards = [...DEFAULT_CARDS];
+      let categories = loadCategories();
       let currentYear = 2026;
       let currentMonth = 11;
       let selectedDate = "2026-12-30";
-      let selectedSumCats = new Set(CATEGORIES);
+      let editingItemKey = null;
+      let editingCardId = null;
+      const expandedEntryIds = new Set();
       let loadedReceiptDataUrl = "";
       let loadingTimer = null;
+      let pendingDangerAction = null;
+
+      function loadCategories() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(LS_CATEGORIES) || "null");
+          if (Array.isArray(parsed) && parsed.length) {
+            const cleaned = [...new Set(parsed.map((x) => String(x || "").trim()).filter(Boolean))];
+            if (!cleaned.includes("その他")) cleaned.push("その他");
+            return cleaned;
+          }
+        } catch (_) {}
+        return [...DEFAULT_CATEGORIES];
+      }
+
+      function saveCategories() {
+        if (!categories.includes("その他")) categories.push("その他");
+        localStorage.setItem(LS_CATEGORIES, JSON.stringify(categories));
+      }
+
+      function getDefaultCat() {
+        return categories.find((c) => c !== "その他") || "その他";
+      }
 
       function getCalDisplayMode() {
         return localStorage.getItem(LS_CAL_DISPLAY) === "items" ? "items" : "total";
@@ -992,7 +1240,7 @@
           return entry.items.map((it) => ({
             name: String(it.name ?? it.item ?? it.title ?? "品目"),
             price: Number(it.price ?? it.amount ?? 0) || 0,
-            category: CATEGORIES.includes(it.category) ? it.category : "その他"
+            category: categories.includes(it.category) ? it.category : "その他"
           }));
         }
         const singleAmount = Number(entry.amount ?? entry.total ?? entry.price ?? 0) || 0;
@@ -1000,12 +1248,23 @@
         return [{
           name: singleName,
           price: singleAmount,
-          category: CATEGORIES.includes(entry.category) ? entry.category : "その他"
+          category: categories.includes(entry.category) ? entry.category : "その他"
         }];
       }
 
       function entryTotal(entry) {
         return normalizeItems(entry).reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+      }
+
+      function summarizeByCategory(items) {
+        const totals = new Map();
+        for (const it of items) {
+          const cat = categories.includes(it.category) ? it.category : "その他";
+          totals.set(cat, (totals.get(cat) || 0) + (Number(it.price) || 0));
+        }
+        return [...totals.entries()]
+          .map(([cat, sum]) => `${cat} ${yen(sum)}`)
+          .join(" ／ ");
       }
 
       function paymentOptions() {
@@ -1033,9 +1292,35 @@
           o.textContent = opt.label;
           selectEl.appendChild(o);
         }
-        if (value && options.some((o) => o.value === value)) {
-          selectEl.value = value;
+        if (value !== undefined && options.some((o) => String(o.value) === String(value))) {
+          selectEl.value = String(value);
         }
+      }
+
+      function dayOfMonthOptions() {
+        const opts = [];
+        for (let d = 1; d <= 28; d++) {
+          opts.push({ value: String(d), label: `${d}日` });
+        }
+        opts.push({ value: "31", label: "月末" });
+        return opts;
+      }
+
+      function formatDayOfMonth(val) {
+        const n = Number(val);
+        return n === 31 ? "月末" : `${n}日`;
+      }
+
+      function formatPayMonthOffset(val) {
+        const n = Number(val);
+        if (n === 0) return "当月";
+        if (n === 2) return "翌々月";
+        return "翌月";
+      }
+
+      function refreshCategorySelects() {
+        const opts = categories.map((c) => ({ value: c, label: c }));
+        fillSelect($("manualDefaultCat"), opts, $("manualDefaultCat").value || getDefaultCat());
       }
 
       function refreshPaymentSelects() {
@@ -1124,32 +1409,187 @@
           list.innerHTML = `<div class="muted">この日の登録はありません。</div>`;
           return;
         }
+
         for (const e of dayEntries) {
-          const row = document.createElement("div");
-          row.className = "list-row";
           const items = normalizeItems(e);
-          const itemSummary = items.map((i) => `${i.name}(${yen(i.price)})`).join("、");
-          row.innerHTML = `
+          const isOpen = expandedEntryIds.has(e.id);
+          const catSummary = summarizeByCategory(items);
+
+          const group = document.createElement("div");
+          group.style.marginBottom = "8px";
+          group.style.border = "1px solid var(--line)";
+          group.style.borderRadius = "10px";
+          group.style.overflow = "hidden";
+          group.style.background = "#fff";
+
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.style.width = "100%";
+          toggleBtn.style.border = "none";
+          toggleBtn.style.borderRadius = "0";
+          toggleBtn.style.background = isOpen ? "var(--teal-soft)" : "#ffffff";
+          toggleBtn.style.padding = "10px 12px";
+          toggleBtn.style.display = "flex";
+          toggleBtn.style.alignItems = "center";
+          toggleBtn.style.justifyContent = "space-between";
+          toggleBtn.style.gap = "8px";
+          toggleBtn.style.textAlign = "left";
+          toggleBtn.innerHTML = `
             <div style="min-width:0;flex:1;">
-              <div style="font-weight:700;">${escapeHtml(e.store || items[0].name || "支出")}・${yen(entryTotal(e))}</div>
-              <div class="muted">${escapeHtml(paymentLabel(e.payment))}</div>
-              <div class="muted" style="word-break:break-word;">${escapeHtml(itemSummary)}</div>
+              <div style="font-size:15.5px;font-weight:800;color:var(--teal-dark);word-break:break-word;">
+                ${escapeHtml(catSummary)}
+              </div>
+              <div class="muted" style="font-size:13px;font-weight:400;margin-top:2px;">
+                ${escapeHtml(e.store || "支出")}・${escapeHtml(paymentLabel(e.payment))}・計${yen(entryTotal(e))}
+              </div>
             </div>
+            <span style="font-size:14px;color:var(--muted);flex-shrink:0;">${isOpen ? "▲" : "▼"}</span>
           `;
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn-danger";
-          delBtn.style.minHeight = "38px";
-          delBtn.style.fontSize = "12px";
-          delBtn.textContent = "削除";
-          delBtn.addEventListener("click", async () => {
-            if (getConfirmEnabled() && !confirm("この登録を削除しますか？")) return;
-            entries = entries.filter((x) => x.id !== e.id);
-            await dbDelete(STORE_ENTRIES, e.id);
-            renderAll();
+          toggleBtn.addEventListener("click", () => {
+            if (expandedEntryIds.has(e.id)) {
+              expandedEntryIds.delete(e.id);
+              if (editingItemKey && editingItemKey.startsWith(`${e.id}:`)) {
+                editingItemKey = null;
+              }
+            } else {
+              expandedEntryIds.add(e.id);
+            }
+            renderSelectedDay();
           });
-          row.appendChild(delBtn);
-          list.appendChild(row);
+          group.appendChild(toggleBtn);
+
+          if (isOpen) {
+            const detail = document.createElement("div");
+            detail.style.padding = "4px 12px 8px";
+            detail.style.borderTop = "1px solid var(--line)";
+
+            items.forEach((it, idx) => {
+              const key = `${e.id}:${idx}`;
+              const row = document.createElement("div");
+              row.className = "list-row";
+              row.style.padding = "7px 0";
+
+              if (editingItemKey === key) {
+                row.style.display = "block";
+                const editGrid = document.createElement("div");
+                editGrid.className = "item-edit-row";
+                editGrid.style.gridTemplateColumns = "minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 0.9fr)";
+
+                const nameInput = document.createElement("input");
+                nameInput.type = "text";
+                nameInput.value = it.name;
+
+                const priceInput = document.createElement("input");
+                priceInput.type = "number";
+                priceInput.value = String(it.price);
+
+                const catSelect = document.createElement("select");
+                fillSelect(
+                  catSelect,
+                  categories.map((c) => ({ value: c, label: c })),
+                  it.category
+                );
+
+                editGrid.append(nameInput, priceInput, catSelect);
+
+                const actionBar = document.createElement("div");
+                actionBar.style.display = "flex";
+                actionBar.style.gap = "6px";
+                actionBar.style.justifyContent = "flex-end";
+
+                const cancelBtn = document.createElement("button");
+                cancelBtn.type = "button";
+                cancelBtn.className = "btn-sub";
+                cancelBtn.style.minHeight = "42px";
+                cancelBtn.style.fontSize = "14.5px";
+                cancelBtn.textContent = "取消";
+                cancelBtn.addEventListener("click", () => {
+                  editingItemKey = null;
+                  renderSelectedDay();
+                });
+
+                const saveBtn = document.createElement("button");
+                saveBtn.type = "button";
+                saveBtn.className = "btn-primary";
+                saveBtn.style.minHeight = "42px";
+                saveBtn.style.fontSize = "14.5px";
+                saveBtn.textContent = "保存";
+                saveBtn.addEventListener("click", async () => {
+                  const updated = [...items];
+                  updated[idx] = {
+                    name: nameInput.value.trim() || catSelect.value || "品目",
+                    price: Math.round(Number(priceInput.value) || 0),
+                    category: catSelect.value || "その他"
+                  };
+                  e.items = updated;
+                  editingItemKey = null;
+                  expandedEntryIds.add(e.id);
+                  await dbPut(STORE_ENTRIES, e);
+                  renderAll();
+                });
+
+                actionBar.append(cancelBtn, saveBtn);
+                row.append(editGrid, actionBar);
+              } else {
+                const info = document.createElement("div");
+                info.style.minWidth = "0";
+                info.style.flex = "1";
+                info.innerHTML = `
+                  <div style="font-weight:700;">${escapeHtml(it.name)}</div>
+                  <div class="muted">${escapeHtml(it.category)}・${yen(it.price)}</div>
+                `;
+
+                const btns = document.createElement("div");
+                btns.style.display = "flex";
+                btns.style.gap = "4px";
+                btns.style.flexShrink = "0";
+
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn-sub";
+                editBtn.style.minHeight = "42px";
+                editBtn.style.padding = "4px 11px";
+                editBtn.style.fontSize = "14.5px";
+                editBtn.textContent = "編集";
+                editBtn.addEventListener("click", () => {
+                  editingItemKey = key;
+                  renderSelectedDay();
+                });
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn-danger";
+                delBtn.style.minHeight = "42px";
+                delBtn.style.padding = "4px 11px";
+                delBtn.style.fontSize = "14.5px";
+                delBtn.textContent = "削除";
+                delBtn.addEventListener("click", async () => {
+                  if (getConfirmEnabled() && !confirm(`「${it.name}」を削除しますか？`)) return;
+                  const remaining = items.filter((_, i) => i !== idx);
+                  editingItemKey = null;
+                  if (!remaining.length) {
+                    expandedEntryIds.delete(e.id);
+                    entries = entries.filter((x) => x.id !== e.id);
+                    await dbDelete(STORE_ENTRIES, e.id);
+                  } else {
+                    e.items = remaining;
+                    expandedEntryIds.add(e.id);
+                    await dbPut(STORE_ENTRIES, e);
+                  }
+                  renderAll();
+                });
+
+                btns.append(editBtn, delBtn);
+                row.append(info, btns);
+              }
+
+              detail.appendChild(row);
+            });
+
+            group.appendChild(detail);
+          }
+
+          list.appendChild(group);
         }
       }
 
@@ -1189,6 +1629,16 @@
             .join("");
         }
       }
+      function openModal(id) {
+        const el = $(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = $(id);
+        if (el) el.classList.remove("open");
+      }
+
       function switchTab(tabName) {
         document.querySelectorAll(".tab-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.tab === tabName);
@@ -1198,10 +1648,9 @@
         });
         if (tabName === "summary") renderSummary();
         if (tabName === "cards") renderCards();
-        if (tabName === "fixed") renderFixed();
       }
 
-      function addItemEditRow(container, item = {}, defaultCat = "食費") {
+      function addItemEditRow(container, item = {}, defaultCat = getDefaultCat()) {
         const row = document.createElement("div");
         row.className = "item-edit-row";
 
@@ -1221,8 +1670,8 @@
         catSelect.className = "row-cat";
         fillSelect(
           catSelect,
-          CATEGORIES.map((c) => ({ value: c, label: c })),
-          CATEGORIES.includes(item.category) ? item.category : defaultCat
+          categories.map((c) => ({ value: c, label: c })),
+          categories.includes(item.category) ? item.category : defaultCat
         );
 
         const delBtn = document.createElement("button");
@@ -1253,17 +1702,14 @@
       }
 
       function openManualModal() {
+        refreshCategorySelects();
         refreshPaymentSelects();
         $("manualDate").value = selectedDate;
         $("manualStore").value = "";
         $("manualPay").value = "cash";
         $("manualRows").innerHTML = "";
-        addItemEditRow($("manualRows"), {}, $("manualDefaultCat").value || "食費");
-        $("manualModal").classList.add("open");
-      }
-
-      function closeManualModal() {
-        $("manualModal").classList.remove("open");
+        addItemEditRow($("manualRows"), {}, $("manualDefaultCat").value || getDefaultCat());
+        openModal("manualModal");
       }
 
       function openConfirmModal(parsed) {
@@ -1287,25 +1733,21 @@
             merged.push({
               name: name || "商品",
               price,
-              category: CATEGORIES.includes(it.category) ? it.category : "食費"
+              category: categories.includes(it.category) ? it.category : getDefaultCat()
             });
           }
         }
         if (!merged.length) {
-          merged.push({ name: "レシート合計", price: 0, category: "食費" });
+          merged.push({ name: "レシート合計", price: 0, category: getDefaultCat() });
         }
-        merged.forEach((it) => addItemEditRow(container, it, "食費"));
-        $("confirmModal").classList.add("open");
-      }
-
-      function closeConfirmModal() {
-        $("confirmModal").classList.remove("open");
+        merged.forEach((it) => addItemEditRow(container, it, getDefaultCat()));
+        openModal("confirmModal");
       }
 
       function startLoading(stage) {
         $("loadingStage").textContent = stage;
         $("loadingElapsed").textContent = "0.0秒経過";
-        $("loadingOverlay").classList.add("open");
+        openModal("loadingOverlay");
         const started = performance.now();
         clearInterval(loadingTimer);
         loadingTimer = setInterval(() => {
@@ -1317,7 +1759,7 @@
       function stopLoading() {
         clearInterval(loadingTimer);
         loadingTimer = null;
-        $("loadingOverlay").classList.remove("open");
+        closeModal("loadingOverlay");
       }
 
       function loadImageFromFile(file) {
@@ -1363,7 +1805,7 @@
       async function callGeminiImage(base64Jpeg, promptText) {
         const apiKey = (localStorage.getItem(LS_API_KEY) || "").trim();
         if (!apiKey) {
-          throw new Error("設定タブでGemini APIキーを保存してください。");
+          throw new Error("設定 ＞ AI解析キー登録 でGemini APIキーを保存してください。");
         }
         const endpoint = [
           "https://",
@@ -1436,76 +1878,168 @@
       }
 
       function renderSummary() {
-        const chips = $("sumCatChips");
-        chips.innerHTML = "";
-        CATEGORIES.forEach((cat) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "chip" + (selectedSumCats.has(cat) ? " active" : "");
-          b.textContent = cat;
-          b.addEventListener("click", () => {
-            if (selectedSumCats.has(cat)) selectedSumCats.delete(cat);
-            else selectedSumCats.add(cat);
-            renderSummary();
-          });
-          chips.appendChild(b);
-        });
-
         const s = $("sumStartDate").value;
         const e = $("sumEndDate").value;
-        const totals = {};
+        const totals = new Map();
+        categories.forEach((c) => totals.set(c, 0));
         let grand = 0;
 
         for (const rec of entries) {
           if (s && rec.date < s) continue;
           if (e && rec.date > e) continue;
           for (const it of normalizeItems(rec)) {
-            const cat = CATEGORIES.includes(it.category) ? it.category : "その他";
-            if (!selectedSumCats.has(cat)) continue;
+            const cat = categories.includes(it.category) ? it.category : "その他";
             const p = Number(it.price) || 0;
-            totals[cat] = (totals[cat] || 0) + p;
+            totals.set(cat, (totals.get(cat) || 0) + p);
             grand += p;
           }
         }
 
-        const rows = Object.keys(totals)
-          .map((cat) => `<div class="list-row"><span>${escapeHtml(cat)}</span><strong>${yen(totals[cat])}</strong></div>`)
+        const rows = [...totals.entries()]
+          .filter(([, sum]) => sum !== 0)
+          .map(([cat, sum]) => `<div class="list-row"><span>${escapeHtml(cat)}</span><strong>${yen(sum)}</strong></div>`)
           .join("");
         $("sumResultBox").innerHTML = `
           <div class="muted">対象期間の合計</div>
-          <div class="summary-amount" style="margin-bottom:6px;">${yen(grand)}</div>
+          <div class="summary-amount" style="margin-bottom:8px;">${yen(grand)}</div>
           ${rows || `<div class="muted">該当する支出はありません。</div>`}
         `;
       }
+
+      function renderCategoryManager() {
+        const list = $("catMgrList");
+        list.innerHTML = "";
+        categories.forEach((cat) => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+          const label = document.createElement("strong");
+          label.textContent = cat;
+          row.appendChild(label);
+
+          if (cat === "その他") {
+            const badge = document.createElement("span");
+            badge.className = "muted";
+            badge.textContent = "削除不可";
+            row.appendChild(badge);
+          } else {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-danger";
+            delBtn.style.minHeight = "42px";
+            delBtn.style.fontSize = "14.5px";
+            delBtn.textContent = "削除";
+            delBtn.addEventListener("click", async () => {
+              if (cat === "その他") return;
+              if (getConfirmEnabled() && !confirm(`品目「${cat}」を削除しますか？\n既存の該当データは「その他」に変更されます。`)) {
+                return;
+              }
+              const changedEntries = [];
+              entries = entries.map((rec) => {
+                let touched = false;
+                const nextItems = normalizeItems(rec).map((it) => {
+                  if (it.category === cat) {
+                    touched = true;
+                    return { ...it, category: "その他" };
+                  }
+                  return it;
+                });
+                if (touched || rec.category === cat) {
+                  const updated = {
+                    ...rec,
+                    category: rec.category === cat ? "その他" : rec.category,
+                    items: nextItems
+                  };
+                  changedEntries.push(updated);
+                  return updated;
+                }
+                return rec;
+              });
+              for (const u of changedEntries) {
+                await dbPut(STORE_ENTRIES, u);
+              }
+              categories = categories.filter((c) => c !== cat);
+              saveCategories();
+              refreshCategorySelects();
+              renderCategoryManager();
+              renderAll();
+            });
+            row.appendChild(delBtn);
+          }
+          list.appendChild(row);
+        });
+      }
+      function resetCardForm() {
+        editingCardId = null;
+        $("newCardName").value = "";
+        $("newCardMethod").value = "image";
+        $("newCardClose").value = "31";
+        $("newCardPayMonth").value = "1";
+        $("newCardPayDay").value = "27";
+        $("addCardBtn").textContent = "カードを追加";
+        $("cancelCardEditBtn").classList.add("hidden");
+      }
+
+      function startEditCard(card) {
+        editingCardId = card.id;
+        $("newCardName").value = card.name || "";
+        $("newCardMethod").value = card.method === "csv" ? "csv" : "image";
+        const closeVal = dayOfMonthOptions().some((o) => o.value === String(card.closeDay)) ? String(card.closeDay) : "31";
+        const payDayVal = dayOfMonthOptions().some((o) => o.value === String(card.payDay)) ? String(card.payDay) : "27";
+        const payMonthVal = ["0", "1", "2"].includes(String(card.payMonthOffset)) ? String(card.payMonthOffset) : "1";
+        $("newCardClose").value = closeVal;
+        $("newCardPayMonth").value = payMonthVal;
+        $("newCardPayDay").value = payDayVal;
+        $("addCardBtn").textContent = "変更を保存";
+        $("cancelCardEditBtn").classList.remove("hidden");
+        renderCards();
+      }
+
       function renderCards() {
         refreshPaymentSelects();
         const wrap = $("registeredCardsList");
         wrap.innerHTML = "";
         cards.forEach((c) => {
           const row = document.createElement("div");
-          row.className = "list-row";
-          const payOffsetLabel = Number(c.payMonthOffset) === 2 ? "翌々月" : "翌月";
+          row.className = "list-row" + (editingCardId === c.id ? " card-item-selected" : "");
           row.innerHTML = `
-            <div>
+            <div style="min-width:0;flex:1;">
               <strong>${escapeHtml(c.name)}</strong>
-              <div class="muted">締め${c.closeDay}日 / ${payOffsetLabel}${c.payDay}日払 / 既定：${c.method === "csv" ? "CSV" : "明細画像"}</div>
+              <div class="muted">締め：${formatDayOfMonth(c.closeDay)} / ${formatPayMonthOffset(c.payMonthOffset)}${formatDayOfMonth(c.payDay)}払 / 既定：${c.method === "csv" ? "CSV" : "明細画像"}</div>
             </div>
           `;
+          const btns = document.createElement("div");
+          btns.style.display = "flex";
+          btns.style.gap = "4px";
+          btns.style.flexShrink = "0";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-sub";
+          editBtn.style.minHeight = "42px";
+          editBtn.style.padding = "4px 11px";
+          editBtn.style.fontSize = "14.5px";
+          editBtn.textContent = "編集";
+          editBtn.addEventListener("click", () => startEditCard(c));
+          btns.appendChild(editBtn);
+
           if (cards.length > 1) {
             const del = document.createElement("button");
             del.type = "button";
             del.className = "btn-danger";
-            del.style.minHeight = "36px";
-            del.style.fontSize = "12px";
+            del.style.minHeight = "42px";
+            del.style.padding = "4px 11px";
+            del.style.fontSize = "14.5px";
             del.textContent = "削除";
             del.addEventListener("click", async () => {
               if (getConfirmEnabled() && !confirm(`「${c.name}」を削除しますか？`)) return;
               cards = cards.filter((x) => x.id !== c.id);
               await dbDelete(STORE_CARDS, c.id);
+              if (editingCardId === c.id) resetCardForm();
               renderCards();
             });
-            row.appendChild(del);
+            btns.appendChild(del);
           }
+          row.appendChild(btns);
           wrap.appendChild(row);
         });
       }
@@ -1540,7 +2074,7 @@
                 <strong>${escapeHtml(st.date)} ${escapeHtml(st.store || "")}</strong>
                 <div class="muted">${yen(st.amount)}</div>
               </div>
-              <span style="font-weight:700;color:${hit ? "#0f766e" : "#b91c1c"};">
+              <span style="font-weight:800;color:${hit ? "#0f766e" : "#b91c1c"};">
                 ${hit ? "一致" : "未登録"}
               </span>
             </div>
@@ -1585,8 +2119,8 @@
           const del = document.createElement("button");
           del.type = "button";
           del.className = "btn-danger";
-          del.style.minHeight = "36px";
-          del.style.fontSize = "12px";
+          del.style.minHeight = "42px";
+          del.style.fontSize = "14.5px";
           del.textContent = "削除";
           del.addEventListener("click", async () => {
             if (getConfirmEnabled() && !confirm(`「${f.name}」を削除しますか？`)) return;
@@ -1602,11 +2136,28 @@
         }
       }
 
+      function openDangerConfirm(title, messageHtml, execFn) {
+        $("dangerConfirmTitle").textContent = title;
+        $("dangerConfirmMsg").innerHTML = messageHtml;
+        pendingDangerAction = execFn;
+        openModal("dangerConfirmModal");
+      }
+
+      function setDefaultSummaryPeriod() {
+        const lastDay = new Date(currentYear, currentMonth + 1, 0).getDate();
+        $("sumStartDate").value = `${currentYear}-${pad2(currentMonth + 1)}-01`;
+        $("sumEndDate").value = `${currentYear}-${pad2(currentMonth + 1)}-${pad2(lastDay)}`;
+      }
+
       function renderAll() {
+        refreshCategorySelects();
         refreshPaymentSelects();
         renderCalendar();
         renderSelectedDay();
         renderMonthBalance();
+        if ($("tab-summary").classList.contains("active")) {
+          renderSummary();
+        }
       }
 
       async function handleReceiptFile(file) {
@@ -1620,6 +2171,39 @@
       function bindEvents() {
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+        });
+
+        $("openCardRegBtn").addEventListener("click", () => {
+          resetCardForm();
+          renderCards();
+          openModal("cardRegModal");
+        });
+        $("openFixedRegBtn").addEventListener("click", () => {
+          renderFixed();
+          openModal("fixedRegModal");
+        });
+        $("openActionSetBtn").addEventListener("click", () => {
+          $("calDisplayMode").value = getCalDisplayMode();
+          $("confirmBeforeEdit").checked = getConfirmEnabled();
+          openModal("actionSetModal");
+        });
+        $("openAiKeyBtn").addEventListener("click", () => {
+          $("geminiApiKey").value = localStorage.getItem(LS_API_KEY) || "";
+          openModal("aiKeyModal");
+        });
+        $("openBackupBtn").addEventListener("click", () => openModal("backupModal"));
+        $("openCatMgrBtn").addEventListener("click", () => {
+          renderCategoryManager();
+          openModal("catMgrModal");
+        });
+        $("openPurgeBtn").addEventListener("click", () => {
+          if (!$("purgeFrom").value) $("purgeFrom").value = `${currentYear - 1}-01-01`;
+          if (!$("purgeTo").value) $("purgeTo").value = `${currentYear - 1}-12-31`;
+          openModal("purgeModal");
         });
 
         $("reloadBtn").addEventListener("click", () => {
@@ -1692,11 +2276,12 @@
             const ratio = (Number($("cropRange").value) || 70) / 100;
             const b64 = await preprocessReceipt(loadedReceiptDataUrl, ratio);
             $("loadingStage").textContent = "Gemini APIで解析中";
+            const catList = categories.join("/");
             const prompt = [
               "日本のレシート画像を読み取りJSONのみ返してください。",
-              '形式: {"date":"YYYY-MM-DD","store":"店名","p":0,"items":[{"name":"品名","price":100,"category":"食費"}]}',
+              `形式: {"date":"YYYY-MM-DD","store":"店名","p":0,"items":[{"name":"品名","price":100,"category":"${getDefaultCat()}"}]}`,
               "クレジット決済なら p を 1、それ以外は 0。値引き行は負の price にしてください。",
-              "category は 食費/日用品/衣類/医療/光熱費/通信費/交際・娯楽/その他 のいずれか。"
+              `category は ${catList} のいずれか。`
             ].join("\n");
             const parsed = await callGeminiImage(b64, prompt);
             stopLoading();
@@ -1708,12 +2293,12 @@
         });
 
         $("manualAddRowBtn").addEventListener("click", () => {
-          addItemEditRow($("manualRows"), {}, $("manualDefaultCat").value || "食費");
+          addItemEditRow($("manualRows"), {}, $("manualDefaultCat").value || getDefaultCat());
         });
-        $("manualCloseBtn").addEventListener("click", closeManualModal);
+        $("manualCloseBtn").addEventListener("click", () => closeModal("manualModal"));
         $("manualSaveBtn").addEventListener("click", async () => {
           const date = $("manualDate").value || selectedDate;
-          const items = collectEditRows($("manualRows"), $("manualDefaultCat").value || "食費");
+          const items = collectEditRows($("manualRows"), $("manualDefaultCat").value || getDefaultCat());
           if (!items.length) {
             alert("品名または金額を1件以上入力してください。");
             return;
@@ -1731,18 +2316,18 @@
           const [y, m] = date.split("-").map(Number);
           currentYear = y;
           currentMonth = m - 1;
-          closeManualModal();
+          closeModal("manualModal");
           switchTab("calendar");
           renderAll();
         });
 
         $("confirmAddRowBtn").addEventListener("click", () => {
-          addItemEditRow($("confirmRows"), {}, "食費");
+          addItemEditRow($("confirmRows"), {}, getDefaultCat());
         });
-        $("confirmBackBtn").addEventListener("click", closeConfirmModal);
+        $("confirmBackBtn").addEventListener("click", () => closeModal("confirmModal"));
         $("confirmApplyBtn").addEventListener("click", async () => {
           const date = $("confirmDate").value || selectedDate;
-          const items = collectEditRows($("confirmRows"), "食費");
+          const items = collectEditRows($("confirmRows"), getDefaultCat());
           if (!items.length) {
             alert("反映する品目を1件以上入力してください。");
             return;
@@ -1765,36 +2350,41 @@
           const [y, m] = date.split("-").map(Number);
           currentYear = y;
           currentMonth = m - 1;
-          closeConfirmModal();
+          closeModal("confirmModal");
           switchTab("calendar");
           renderAll();
         });
 
         $("sumStartDate").addEventListener("change", renderSummary);
         $("sumEndDate").addEventListener("change", renderSummary);
-        $("sumSelectAllBtn").addEventListener("click", () => {
-          selectedSumCats = new Set(CATEGORIES);
-          renderSummary();
-        });
-        $("sumClearAllBtn").addEventListener("click", () => {
-          selectedSumCats.clear();
-          renderSummary();
-        });
 
         $("addCardBtn").addEventListener("click", async () => {
           const name = $("newCardName").value.trim();
-          if (!name) return;
-          const card = {
-            id: `card_${Date.now()}`,
+          if (!name) {
+            alert("カード名を入力してください。");
+            return;
+          }
+          const cardData = {
+            id: editingCardId || `card_${Date.now()}`,
             name,
-            method: $("newCardMethod").value,
+            method: $("newCardMethod").value === "csv" ? "csv" : "image",
             closeDay: Number($("newCardClose").value) || 31,
-            payMonthOffset: Number($("newCardPayMonth").value) || 1,
+            payMonthOffset: Number($("newCardPayMonth").value),
             payDay: Number($("newCardPayDay").value) || 27
           };
-          cards.push(card);
-          await dbPut(STORE_CARDS, card);
-          $("newCardName").value = "";
+          if (editingCardId) {
+            cards = cards.map((c) => (c.id === editingCardId ? cardData : c));
+          } else {
+            cards.push(cardData);
+          }
+          await dbPut(STORE_CARDS, cardData);
+          resetCardForm();
+          renderCards();
+          renderAll();
+        });
+
+        $("cancelCardEditBtn").addEventListener("click", () => {
+          resetCardForm();
           renderCards();
         });
 
@@ -1842,6 +2432,93 @@
           renderFixed();
         });
 
+        $("addCatBtn").addEventListener("click", () => {
+          const name = $("newCatName").value.trim();
+          if (!name) return;
+          if (categories.includes(name)) {
+            alert("同じ名前の品目がすでに登録されています。");
+            return;
+          }
+          const otherIdx = categories.indexOf("その他");
+          if (otherIdx >= 0) categories.splice(otherIdx, 0, name);
+          else categories.push(name);
+          $("newCatName").value = "";
+          saveCategories();
+          refreshCategorySelects();
+          renderCategoryManager();
+        });
+
+        $("purgeRangeAskBtn").addEventListener("click", () => {
+          const from = $("purgeFrom").value;
+          const to = $("purgeTo").value;
+          if (!from || !to) {
+            alert("FROM（開始日）と TO（終了日）の両方を指定してください。");
+            return;
+          }
+          if (from > to) {
+            alert("FROM は TO 以前の日付を指定してください。");
+            return;
+          }
+          const targets = entries.filter((e) => e.date >= from && e.date <= to);
+          if (!targets.length) {
+            alert(`${from} 〜 ${to} に該当するデータはありません。`);
+            return;
+          }
+          openDangerConfirm(
+            "期間指定削除の確認",
+            `<strong>${escapeHtml(from)} 〜 ${escapeHtml(to)}</strong> の登録データ <strong>${targets.length}件</strong> を削除します。<br>この操作は元に戻せません。`,
+            async () => {
+              entries = entries.filter((e) => !(e.date >= from && e.date <= to));
+              for (const t of targets) {
+                await dbDelete(STORE_ENTRIES, t.id);
+              }
+              closeModal("dangerConfirmModal");
+              closeModal("purgeModal");
+              renderAll();
+              alert(`${targets.length}件のデータを削除しました。`);
+            }
+          );
+        });
+
+        $("purgeAllAskBtn").addEventListener("click", () => {
+          openDangerConfirm(
+            "完全初期化の確認",
+            `登録データ（<strong>${entries.length}件</strong>）・固定費・カード・動作設定をすべて初期化し、品目は初期10項目に戻します。<br>※Gemini APIキーは残ります。この操作は元に戻せません。`,
+            async () => {
+              entries = [];
+              templates = [];
+              cards = [...DEFAULT_CARDS];
+              categories = [...DEFAULT_CATEGORIES];
+              expandedEntryIds.clear();
+              editingItemKey = null;
+              resetCardForm();
+              await Promise.all([
+                dbClear(STORE_ENTRIES),
+                dbClear(STORE_TEMPLATES),
+                dbClear(STORE_CARDS)
+              ]);
+              saveCategories();
+              localStorage.removeItem(LS_CAL_DISPLAY);
+              localStorage.removeItem(LS_CONFIRM);
+              localStorage.removeItem(LS_CUT_PERCENT);
+              closeModal("dangerConfirmModal");
+              closeModal("purgeModal");
+              renderAll();
+              alert("完全初期化が完了しました。");
+            }
+          );
+        });
+
+        $("dangerCancelBtn").addEventListener("click", () => {
+          pendingDangerAction = null;
+          closeModal("dangerConfirmModal");
+        });
+        $("dangerExecBtn").addEventListener("click", async () => {
+          const fn = pendingDangerAction;
+          pendingDangerAction = null;
+          if (typeof fn === "function") await fn();
+        });
+
         $("calDisplayMode").addEventListener("change", () => {
           localStorage.setItem(LS_CAL_DISPLAY, $("calDisplayMode").value);
           renderCalendar();
@@ -1855,7 +2532,7 @@
         });
 
         $("exportJsonBtn").addEventListener("click", () => {
-          const blob = new Blob([JSON.stringify({ version: "v2.3", entries, templates, cards }, null, 2)], {
+          const blob = new Blob([JSON.stringify({ version: "2.5", entries, templates, cards, categories }, null, 2)], {
             type: "application/json"
           });
           const a = document.createElement("a");
@@ -1870,6 +2547,10 @@
           if (!file) return;
           try {
             const parsed = JSON.parse(await file.text());
+            if (Array.isArray(parsed.categories) && parsed.categories.length) {
+              categories = [...new Set([...parsed.categories, "その他"])];
+              saveCategories();
+            }
             if (Array.isArray(parsed.entries)) {
               entries = parsed.entries;
               await dbClear(STORE_ENTRIES);
@@ -1894,7 +2575,10 @@
       }
 
       function init() {
-        fillSelect($("manualDefaultCat"), CATEGORIES.map((c) => ({ value: c, label: c })), "食費");
+        const dayOpts = dayOfMonthOptions();
+        fillSelect($("newCardClose"), dayOpts, "31");
+        fillSelect($("newCardPayDay"), dayOpts, "27");
+        refreshCategorySelects();
         const savedCut = Number(localStorage.getItem(LS_CUT_PERCENT));
         if (savedCut >= 20 && savedCut <= 100) {
           $("cropRange").value = String(savedCut);
@@ -1904,8 +2588,7 @@
         $("calDisplayMode").value = getCalDisplayMode();
         $("confirmBeforeEdit").checked = getConfirmEnabled();
         $("geminiApiKey").value = localStorage.getItem(LS_API_KEY) || "";
-        $("sumStartDate").value = `${currentYear}-${pad2(currentMonth + 1)}-01`;
-        $("sumEndDate").value = `${currentYear}-${pad2(currentMonth + 1)}-31`;
+        setDefaultSummaryPeriod();
 
         bindEvents();
         renderAll();

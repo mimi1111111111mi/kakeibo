@@ -560,12 +560,50 @@
       padding: 12px 14px calc(28px + env(safe-area-inset-bottom));
     }
 
+    .tax-check-bar {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #eef6f4;
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+      line-height: 1.35;
+      color: var(--teal-dark);
+    }
+
+    .tax-check-bar.mismatch {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    .tax-check-total {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
     .item-edit-row {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 0.9fr) 42px;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) 42px;
       gap: 5px;
       align-items: center;
       margin-bottom: 8px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .item-edit-row .row-cat {
+      grid-column: 1 / 2;
+    }
+
+    .item-edit-row .row-tax {
+      grid-column: 2 / 4;
     }
 
     .btn-del-mini {
@@ -627,7 +665,7 @@
             <button id="prevYearBtn" type="button" aria-label="前年">«</button>
             <button id="prevMonthBtn" type="button" aria-label="前月">‹</button>
           </div>
-          <div id="calMonthLabel" class="cal-month-label">2026年 12月</div>
+          <div id="calMonthLabel" class="cal-month-label">2027年 1月</div>
           <div class="cal-nav-group">
             <button id="nextMonthBtn" type="button" aria-label="翌月">›</button>
             <button id="nextYearBtn" type="button" aria-label="翌年">»</button>
@@ -647,16 +685,16 @@
 
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-          <h2 id="selectedDateHeading" style="margin:0;">品目 2026-12-30</h2>
+          <h2 id="selectedDateHeading" style="margin:0;">品目 2027-01-01</h2>
           <button id="deleteDayBtn" type="button" class="btn-danger" style="min-height:44px;font-size:14.5px;">この日を<br>全体削除</button>
         </div>
         <div id="dayEntriesList"></div>
       </div>
 
       <div class="card">
-        <h2 id="balanceHeading">収支 2026年12月</h2>
+        <h2 id="balanceHeading">収支 2027年1月</h2>
         <div class="summary-box" style="margin-bottom:8px;">
-          <div class="muted">今月の合計支出</div>
+          <div class="muted">今月の合計支出（税込）</div>
           <div id="monthTotalOut" class="summary-amount">¥0</div>
         </div>
         <div class="grid-2">
@@ -689,13 +727,13 @@
           <img id="receiptPreview" alt="レシートプレビュー">
           <div id="cropLine" class="crop-line"></div>
         </div>
-        <p class="muted" style="margin:6px 0 0;">商品の追加・修正は解析後の一覧画面で行えます。レシートなしの支出は上部の「✎ 手入力」を使ってください。</p>
+        <p class="muted" style="margin:6px 0 0;">商品の追加・修正・税区分の変更は解析後の一覧画面で行えます。レシートなしの支出は上部の「✎ 手入力」を使ってください。</p>
       </div>
     </section>
 
     <section id="tab-summary" class="tab-panel">
       <div class="card">
-        <h2>集計（期間指定）</h2>
+        <h2>集計（期間指定・税込）</h2>
         <div class="grid-2">
           <div class="field">
             <label for="sumStartDate">開始日</label>
@@ -713,7 +751,7 @@
     <section id="tab-cards" class="tab-panel">
       <div class="card">
         <h2>カード請求突合（CSV / 明細画像 両対応）</h2>
-        <p class="muted" style="margin-top:0;">カードごとに既定の取得方法を切り替えつつ、CSVと明細画像スクショの両方で突合できます（金額一致・日付±3日許容）。</p>
+        <p class="muted" style="margin-top:0;">カードごとに既定の取得方法を切り替えつつ、CSVと明細画像スクショの両方で突合できます（税込金額一致・日付±3日許容）。</p>
         <div class="field">
           <label for="reconcileCardSelect">対象カード</label>
           <select id="reconcileCardSelect"></select>
@@ -742,6 +780,9 @@
           <button id="openFixedRegBtn" type="button" class="settings-menu-btn">
             <span>固定費登録</span><span class="arrow">›</span>
           </button>
+          <button id="openTaxSetBtn" type="button" class="settings-menu-btn">
+            <span>消費税設定・再計算</span><span class="arrow">›</span>
+          </button>
           <button id="openActionSetBtn" type="button" class="settings-menu-btn">
             <span>動作設定</span><span class="arrow">›</span>
           </button>
@@ -757,7 +798,7 @@
           <button id="openPurgeBtn" type="button" class="settings-menu-btn danger-item">
             <span>過去データ一括削除・完全初期化</span><span class="arrow">›</span>
           </button>
-          <div class="settings-version-row">バージョン：2.5　作成日時 2026/12/31 20:25</div>
+          <div class="settings-version-row">バージョン：2.6　作成日時 2027/01/01 16:20</div>
           <button id="reloadBtn" type="button" class="settings-menu-btn">
             <span>↻ 最新反映</span><span class="arrow">›</span>
           </button>
@@ -784,6 +825,7 @@
           <button id="manualCloseBtn" type="button" class="btn-sub">閉じる</button>
           <button id="manualSaveBtn" type="button" class="btn-primary">保存してカレンダーへ</button>
         </div>
+        <div id="manualTaxCheckBar" class="tax-check-bar"></div>
       </div>
       <div class="modal-body">
         <div class="grid-2">
@@ -806,7 +848,7 @@
             <select id="manualPay"></select>
           </div>
         </div>
-        <div class="muted" style="margin-bottom:6px;">商品一覧（品名・値段・種別）</div>
+        <div class="muted" style="margin-bottom:6px;">商品一覧（品名・金額・品目・税区分）</div>
         <div id="manualRows"></div>
         <button id="manualAddRowBtn" type="button" class="btn-add-row">＋ 品名を追加</button>
       </div>
@@ -821,6 +863,7 @@
           <button id="confirmBackBtn" type="button" class="btn-sub">戻って調整</button>
           <button id="confirmApplyBtn" type="button" class="btn-primary">反映（保存確定）</button>
         </div>
+        <div id="confirmTaxCheckBar" class="tax-check-bar"></div>
       </div>
       <div class="modal-body">
         <div class="grid-2">
@@ -833,11 +876,17 @@
             <select id="confirmPay"></select>
           </div>
         </div>
-        <div class="field">
-          <label for="confirmStore">店名・内容</label>
-          <input id="confirmStore" type="text">
+        <div class="grid-2">
+          <div class="field">
+            <label for="confirmStore">店名・内容</label>
+            <input id="confirmStore" type="text">
+          </div>
+          <div class="field">
+            <label for="confirmPrintedTotal">レシート総合計（円）</label>
+            <input id="confirmPrintedTotal" type="number" min="0" placeholder="未読取">
+          </div>
         </div>
-        <div class="muted" style="margin-bottom:6px;">商品一覧（品名・値段・種別）</div>
+        <div class="muted" style="margin-bottom:6px;">商品一覧（品名・金額・品目・税区分）</div>
         <div id="confirmRows"></div>
         <button id="confirmAddRowBtn" type="button" class="btn-add-row">＋ 品名を追加</button>
       </div>
@@ -923,7 +972,7 @@
           </div>
           <div class="field">
             <label for="fixedBaseMonth">基準月</label>
-            <input id="fixedBaseMonth" type="number" min="1" max="12" value="12">
+            <input id="fixedBaseMonth" type="number" min="1" max="12" value="1">
           </div>
           <div class="field">
             <label for="fixedDay">引落日</label>
@@ -936,6 +985,35 @@
         </div>
         <button id="addFixedBtn" type="button" class="btn-primary" style="width:100%;">テンプレート追加</button>
         <div id="fixedList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="taxSetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>消費税設定・再計算</h2>
+        <div class="modal-actions single">
+          <button type="button" class="btn-sub" data-close-modal="taxSetModal">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="muted" style="margin-top:0;">0%を含む任意の税率を手動設定できます。保存した時点の税率が各商品に記録されるため、将来税率を変更しても過去レシートの金額は変わりません。</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="taxReducedRate">軽減税率（%）</label>
+            <input id="taxReducedRate" type="number" min="0" max="50" step="0.1" value="8">
+          </div>
+          <div class="field">
+            <label for="taxStandardRate">標準税率（%）</label>
+            <input id="taxStandardRate" type="number" min="0" max="50" step="0.1" value="10">
+          </div>
+        </div>
+        <button id="saveTaxRatesBtn" type="button" class="btn-primary" style="width:100%;">税率を保存</button>
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;">
+        <h2 style="font-size:16px;margin:0 0 8px;color:var(--teal-dark);">既存データの消費税を一括再計算</h2>
+        <p class="muted" style="margin-top:0;">消費税未反映の過去データ（食費＝軽減税率、医療費＝非課税0%、その他＝標準税率）に、現在の設定税率で税額を反映します。計算済みのデータは二重計算されません。</p>
+        <button id="recalcTaxAskBtn" type="button" class="btn-sub" style="width:100%;">未計算データに消費税を一括反映（確認画面へ）</button>
       </div>
     </div>
   </div>
@@ -997,7 +1075,7 @@
           <button id="importJsonBtn" type="button" class="btn-sub">JSONを<br>読み込む</button>
           <input id="importJsonInput" type="file" accept="application/json" class="hidden">
         </div>
-        <p class="muted" style="margin:12px 0 0;">バージョン：2.5　作成日時 2026/12/31 20:25</p>
+        <p class="muted" style="margin:12px 0 0;">バージョン：2.6　作成日時 2027/01/01 16:20</p>
       </div>
     </div>
   </div>
@@ -1045,7 +1123,7 @@
         <button id="purgeRangeAskBtn" type="button" class="btn-danger" style="width:100%;">指定期間のデータを削除（確認画面へ）</button>
         <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;">
         <h2 style="font-size:16px;margin:0 0 8px;color:var(--danger);">完全初期化</h2>
-        <p class="muted" style="margin-top:0;">登録データ・固定費・カード・設定を初期化し、品目は初期10項目に戻します（APIキーは保護されます）。</p>
+        <p class="muted" style="margin-top:0;">登録データ・固定費・カード・設定を初期化し、品目は初期10項目に戻します（APIキー・税率設定は保護されます）。</p>
         <button id="purgeAllAskBtn" type="button" class="btn-danger" style="width:100%;">完全初期化を実行（確認画面へ）</button>
       </div>
     </div>
@@ -1054,10 +1132,10 @@
   <div id="dangerConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-sheet" style="max-width:460px;margin-top:12vh;">
       <div class="modal-header">
-        <h2 id="dangerConfirmTitle" style="color:var(--danger);">削除の最終確認</h2>
+        <h2 id="dangerConfirmTitle" style="color:var(--danger);">最終確認</h2>
         <div class="modal-actions">
           <button id="dangerCancelBtn" type="button" class="btn-sub">やめる</button>
-          <button id="dangerExecBtn" type="button" class="btn-danger">本当に削除する</button>
+          <button id="dangerExecBtn" type="button" class="btn-danger">実行する</button>
         </div>
       </div>
       <div class="modal-body">
@@ -1080,6 +1158,7 @@
       const LS_CONFIRM = "kakeibo_confirm_actions";
       const LS_CAL_DISPLAY = "kakeibo_cal_display";
       const LS_CATEGORIES = "kakeibo_categories";
+      const LS_TAX_RATES = "kakeibo_tax_rates";
 
       const DEFAULT_CATEGORIES = [
         "食費", "日用品", "衣類", "医療費", "光熱費", "通信費", "交際・娯楽費", "交通費", "趣味", "その他"
@@ -1111,15 +1190,130 @@
       let templates = [];
       let cards = [...DEFAULT_CARDS];
       let categories = loadCategories();
-      let currentYear = 2026;
-      let currentMonth = 11;
-      let selectedDate = "2026-12-30";
+      let taxRates = loadTaxRates();
+      let currentYear = 2027;
+      let currentMonth = 0;
+      let selectedDate = "2027-01-01";
       let editingItemKey = null;
       let editingCardId = null;
       const expandedEntryIds = new Set();
       let loadedReceiptDataUrl = "";
       let loadingTimer = null;
       let pendingDangerAction = null;
+
+      function parseRate(val, fallback) {
+        if (val === "" || val === null || val === undefined) return fallback;
+        const n = Number(val);
+        return Number.isFinite(n) && n >= 0 && n <= 50 ? n : fallback;
+      }
+
+      function loadTaxRates() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(LS_TAX_RATES) || "null");
+          if (parsed && typeof parsed === "object") {
+            return {
+              reduced: parseRate(parsed.reduced, 8),
+              standard: parseRate(parsed.standard, 10)
+            };
+          }
+        } catch (_) {}
+        return { reduced: 8, standard: 10 };
+      }
+
+      function saveTaxRates() {
+        localStorage.setItem(LS_TAX_RATES, JSON.stringify(taxRates));
+      }
+
+      function defaultTaxTypeForCategory(cat) {
+        if (cat === "食費") return "reduced";
+        if (cat === "医療費") return "exempt";
+        return "standard";
+      }
+
+      function rateForTaxType(taxType, itemRate) {
+        if (taxType === "included" || taxType === "exempt") return 0;
+        if (taxType === "reduced") return parseRate(itemRate, taxRates.reduced);
+        return parseRate(itemRate, taxRates.standard);
+      }
+
+      function taxSelectOptions() {
+        return [
+          { value: "reduced", label: `軽減(${taxRates.reduced}%)` },
+          { value: "standard", label: `標準(${taxRates.standard}%)` },
+          { value: "exempt", label: "非課税(0%)" },
+          { value: "included", label: "税込済" }
+        ];
+      }
+
+      function taxTypeLabel(it) {
+        const t = it.taxType || "included";
+        const r = rateForTaxType(t, it.taxRate);
+        if (t === "reduced") return `軽減${r}%`;
+        if (t === "standard") return `標準${r}%`;
+        if (t === "exempt") return "非課税0%";
+        return "税込済";
+      }
+
+      function calcItemsWithTax(items) {
+        let baseSubtotal = 0;
+        const bucketSubtotals = new Map();
+        const normalized = items.map((it) => {
+          const price = Math.round(Number(it.price) || 0);
+          const taxType = ["reduced", "standard", "exempt", "included"].includes(it.taxType)
+            ? it.taxType
+            : "included";
+          const taxRate = rateForTaxType(taxType, it.taxRate);
+          baseSubtotal += price;
+          if (taxType === "reduced" || taxType === "standard") {
+            bucketSubtotals.set(taxRate, (bucketSubtotals.get(taxRate) || 0) + price);
+          }
+          return {
+            name: String(it.name || it.category || "品目"),
+            price,
+            category: categories.includes(it.category) ? it.category : "その他",
+            taxType,
+            taxRate
+          };
+        });
+
+        let taxTotal = 0;
+        const taxByRate = new Map();
+        for (const [rate, sub] of bucketSubtotals.entries()) {
+          const t = sub > 0 ? Math.floor((sub * rate) / 100) : 0;
+          taxByRate.set(rate, t);
+          taxTotal += t;
+        }
+
+        const catGross = new Map();
+        for (const it of normalized) {
+          catGross.set(it.category, (catGross.get(it.category) || 0) + it.price);
+        }
+
+        for (const [rate, bucketTax] of taxByRate.entries()) {
+          if (bucketTax === 0) continue;
+          const groupItems = normalized.filter(
+            (it) => (it.taxType === "reduced" || it.taxType === "standard") && it.taxRate === rate && it.price > 0
+          );
+          const groupSum = groupItems.reduce((acc, it) => acc + it.price, 0);
+          if (!groupItems.length || groupSum <= 0) continue;
+          let distributed = 0;
+          groupItems.forEach((it, idx) => {
+            const share = idx === groupItems.length - 1
+              ? bucketTax - distributed
+              : Math.floor((bucketTax * it.price) / groupSum);
+            distributed += share;
+            catGross.set(it.category, (catGross.get(it.category) || 0) + share);
+          });
+        }
+
+        return {
+          items: normalized,
+          baseSubtotal,
+          taxTotal,
+          grossTotal: baseSubtotal + taxTotal,
+          catGross
+        };
+      }
 
       function loadCategories() {
         try {
@@ -1237,32 +1431,40 @@
 
       function normalizeItems(entry) {
         if (Array.isArray(entry.items) && entry.items.length) {
-          return entry.items.map((it) => ({
-            name: String(it.name ?? it.item ?? it.title ?? "品目"),
-            price: Number(it.price ?? it.amount ?? 0) || 0,
-            category: categories.includes(it.category) ? it.category : "その他"
-          }));
+          return entry.items.map((it) => {
+            const cat = categories.includes(it.category) ? it.category : "その他";
+            const taxType = ["reduced", "standard", "exempt", "included"].includes(it.taxType)
+              ? it.taxType
+              : "included";
+            const taxRate = rateForTaxType(taxType, it.taxRate);
+            return {
+              name: String(it.name ?? it.item ?? it.title ?? "品目"),
+              price: Number(it.price ?? it.amount ?? 0) || 0,
+              category: cat,
+              taxType,
+              taxRate
+            };
+          });
         }
         const singleAmount = Number(entry.amount ?? entry.total ?? entry.price ?? 0) || 0;
         const singleName = String(entry.name ?? entry.store ?? entry.category ?? "支出");
+        const cat = categories.includes(entry.category) ? entry.category : "その他";
         return [{
           name: singleName,
           price: singleAmount,
-          category: categories.includes(entry.category) ? entry.category : "その他"
+          category: cat,
+          taxType: "included",
+          taxRate: 0
         }];
       }
 
       function entryTotal(entry) {
-        return normalizeItems(entry).reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+        return calcItemsWithTax(normalizeItems(entry)).grossTotal;
       }
 
       function summarizeByCategory(items) {
-        const totals = new Map();
-        for (const it of items) {
-          const cat = categories.includes(it.category) ? it.category : "その他";
-          totals.set(cat, (totals.get(cat) || 0) + (Number(it.price) || 0));
-        }
-        return [...totals.entries()]
+        const { catGross } = calcItemsWithTax(items);
+        return [...catGross.entries()]
           .map(([cat, sum]) => `${cat} ${yen(sum)}`)
           .join(" ／ ");
       }
@@ -1412,6 +1614,7 @@
 
         for (const e of dayEntries) {
           const items = normalizeItems(e);
+          const calc = calcItemsWithTax(items);
           const isOpen = expandedEntryIds.has(e.id);
           const catSummary = summarizeByCategory(items);
 
@@ -1440,7 +1643,7 @@
                 ${escapeHtml(catSummary)}
               </div>
               <div class="muted" style="font-size:13px;font-weight:400;margin-top:2px;">
-                ${escapeHtml(e.store || "支出")}・${escapeHtml(paymentLabel(e.payment))}・計${yen(entryTotal(e))}
+                ${escapeHtml(e.store || "支出")}・${escapeHtml(paymentLabel(e.payment))}・税込計${yen(calc.grossTotal)}${calc.taxTotal > 0 ? `（うち税${yen(calc.taxTotal)}）` : ""}
               </div>
             </div>
             <span style="font-size:14px;color:var(--muted);flex-shrink:0;">${isOpen ? "▲" : "▼"}</span>
@@ -1473,7 +1676,7 @@
                 row.style.display = "block";
                 const editGrid = document.createElement("div");
                 editGrid.className = "item-edit-row";
-                editGrid.style.gridTemplateColumns = "minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 0.9fr)";
+                editGrid.style.gridTemplateColumns = "minmax(0, 1.3fr) minmax(0, 0.9fr)";
 
                 const nameInput = document.createElement("input");
                 nameInput.type = "text";
@@ -1490,7 +1693,10 @@
                   it.category
                 );
 
-                editGrid.append(nameInput, priceInput, catSelect);
+                const taxSelect = document.createElement("select");
+                fillSelect(taxSelect, taxSelectOptions(), it.taxType);
+
+                editGrid.append(nameInput, priceInput, catSelect, taxSelect);
 
                 const actionBar = document.createElement("div");
                 actionBar.style.display = "flex";
@@ -1515,13 +1721,17 @@
                 saveBtn.style.fontSize = "14.5px";
                 saveBtn.textContent = "保存";
                 saveBtn.addEventListener("click", async () => {
+                  const nextType = taxSelect.value;
                   const updated = [...items];
                   updated[idx] = {
                     name: nameInput.value.trim() || catSelect.value || "品目",
                     price: Math.round(Number(priceInput.value) || 0),
-                    category: catSelect.value || "その他"
+                    category: catSelect.value || "その他",
+                    taxType: nextType,
+                    taxRate: rateForTaxType(nextType, undefined)
                   };
                   e.items = updated;
+                  e.taxApplied = true;
                   editingItemKey = null;
                   expandedEntryIds.add(e.id);
                   await dbPut(STORE_ENTRIES, e);
@@ -1536,7 +1746,7 @@
                 info.style.flex = "1";
                 info.innerHTML = `
                   <div style="font-weight:700;">${escapeHtml(it.name)}</div>
-                  <div class="muted">${escapeHtml(it.category)}・${yen(it.price)}</div>
+                  <div class="muted">${escapeHtml(it.category)}・${yen(it.price)}・${escapeHtml(taxTypeLabel(it))}</div>
                 `;
 
                 const btns = document.createElement("div");
@@ -1650,9 +1860,38 @@
         if (tabName === "cards") renderCards();
       }
 
-      function addItemEditRow(container, item = {}, defaultCat = getDefaultCat()) {
+      function updateTaxCheckBar(containerId, barId, printedTotalInputId) {
+        const bar = $(barId);
+        if (!bar) return;
+        const rows = collectEditRows($(containerId), getDefaultCat());
+        const calc = calcItemsWithTax(rows);
+        const printedRaw = printedTotalInputId ? $(printedTotalInputId).value.trim() : "";
+        const printed = printedRaw !== "" ? Math.round(Number(printedRaw)) : null;
+        const hasPrinted = printed !== null && Number.isFinite(printed) && printed >= 0;
+        const diff = hasPrinted ? printed - calc.grossTotal : 0;
+
+        bar.classList.toggle("mismatch", hasPrinted && diff !== 0);
+        bar.innerHTML = `
+          <div class="tax-check-total">
+            <span>計算合計：${yen(calc.grossTotal)}</span>
+            ${hasPrinted ? `<span>印字総合計：${yen(printed)}</span>` : `<span>印字総合計：未読取</span>`}
+          </div>
+          <div>
+            小計 ${yen(calc.baseSubtotal)} ＋ 消費税 ${yen(calc.taxTotal)}${hasPrinted ? ` ／ 差額 ${diff === 0 ? "¥0（一致）" : yen(diff)}` : ""}
+          </div>
+        `;
+      }
+
+      function addItemEditRow(container, item = {}, defaultCat = getDefaultCat(), onChange) {
         const row = document.createElement("div");
         row.className = "item-edit-row";
+
+        const cat = categories.includes(item.category) ? item.category : defaultCat;
+        const initialTaxType = ["reduced", "standard", "exempt", "included"].includes(item.taxType)
+          ? item.taxType
+          : defaultTaxTypeForCategory(cat);
+        const initialTaxRate = rateForTaxType(initialTaxType, item.taxRate);
+        row.dataset.taxRate = String(initialTaxRate);
 
         const nameInput = document.createElement("input");
         nameInput.type = "text";
@@ -1666,21 +1905,46 @@
         priceInput.className = "row-price";
         priceInput.value = item.price !== undefined ? String(item.price) : "";
 
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-del-mini";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          row.remove();
+          if (typeof onChange === "function") onChange();
+        });
+
         const catSelect = document.createElement("select");
         catSelect.className = "row-cat";
         fillSelect(
           catSelect,
           categories.map((c) => ({ value: c, label: c })),
-          categories.includes(item.category) ? item.category : defaultCat
+          cat
         );
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "btn-del-mini";
-        delBtn.textContent = "×";
-        delBtn.addEventListener("click", () => row.remove());
+        const taxSelect = document.createElement("select");
+        taxSelect.className = "row-tax";
+        fillSelect(taxSelect, taxSelectOptions(), initialTaxType);
 
-        row.append(nameInput, priceInput, catSelect, delBtn);
+        catSelect.addEventListener("change", () => {
+          if (taxSelect.value !== "included") {
+            const autoType = defaultTaxTypeForCategory(catSelect.value);
+            taxSelect.value = autoType;
+            row.dataset.taxRate = String(rateForTaxType(autoType, undefined));
+          }
+          if (typeof onChange === "function") onChange();
+        });
+
+        taxSelect.addEventListener("change", () => {
+          row.dataset.taxRate = String(rateForTaxType(taxSelect.value, undefined));
+          if (typeof onChange === "function") onChange();
+        });
+
+        priceInput.addEventListener("input", () => {
+          if (typeof onChange === "function") onChange();
+        });
+
+        row.append(nameInput, priceInput, delBtn, catSelect, taxSelect);
         container.appendChild(row);
       }
 
@@ -1690,11 +1954,15 @@
           const name = r.querySelector(".row-name").value.trim();
           const price = Number(r.querySelector(".row-price").value);
           const category = r.querySelector(".row-cat").value || fallbackCat;
+          const taxType = r.querySelector(".row-tax").value || "included";
+          const taxRate = rateForTaxType(taxType, r.dataset.taxRate);
           if (name || (!Number.isNaN(price) && price !== 0)) {
             rows.push({
               name: name || category,
               price: Number.isNaN(price) ? 0 : Math.round(price),
-              category
+              category,
+              taxType,
+              taxRate
             });
           }
         });
@@ -1708,39 +1976,101 @@
         $("manualStore").value = "";
         $("manualPay").value = "cash";
         $("manualRows").innerHTML = "";
-        addItemEditRow($("manualRows"), {}, $("manualDefaultCat").value || getDefaultCat());
+        const refresh = () => updateTaxCheckBar("manualRows", "manualTaxCheckBar", null);
+        addItemEditRow($("manualRows"), {}, $("manualDefaultCat").value || getDefaultCat(), refresh);
+        refresh();
         openModal("manualModal");
+      }
+
+      function reconcileParsedTax(merged, printedTotal) {
+        const itemSum = merged.reduce((acc, it) => acc + it.price, 0);
+        const hasPrinted = Number.isFinite(printedTotal) && printedTotal > 0;
+        if (!hasPrinted) return merged;
+
+        if (printedTotal === itemSum) {
+          return merged.map((it) => ({ ...it, taxType: "included", taxRate: 0 }));
+        }
+
+        if (printedTotal > itemSum) {
+          let candidate = merged.map((it) => {
+            const taxType = ["reduced", "standard", "exempt"].includes(it.taxType)
+              ? it.taxType
+              : defaultTaxTypeForCategory(it.category);
+            return {
+              ...it,
+              taxType,
+              taxRate: rateForTaxType(taxType, undefined)
+            };
+          });
+          let calc = calcItemsWithTax(candidate);
+          const diff = printedTotal - calc.grossTotal;
+          if (diff > 0) {
+            const exemptMedical = candidate.filter((it) => it.category === "医療費" && it.taxType === "exempt" && it.price > 0);
+            if (exemptMedical.length) {
+              const upgraded = candidate.map((it) => (
+                it.category === "医療費" && it.taxType === "exempt"
+                  ? { ...it, taxType: "standard", taxRate: taxRates.standard }
+                  : it
+              ));
+              const upCalc = calcItemsWithTax(upgraded);
+              if (Math.abs(printedTotal - upCalc.grossTotal) < Math.abs(diff)) {
+                candidate = upgraded;
+              }
+            }
+          }
+          return candidate;
+        }
+        return merged;
       }
 
       function openConfirmModal(parsed) {
         refreshPaymentSelects();
         $("confirmDate").value = /^\d{4}-\d{2}-\d{2}$/.test(parsed.date || "") ? parsed.date : selectedDate;
         $("confirmStore").value = parsed.store || "";
+        const printedRaw = Number(parsed.total);
+        const printedTotal = Number.isFinite(printedRaw) && printedRaw > 0 ? Math.round(printedRaw) : NaN;
+        $("confirmPrintedTotal").value = Number.isFinite(printedTotal) ? String(printedTotal) : "";
+
         const isCard = parsed.p === 1 || /クレジット|カード|visa|master|jcb|amex|イオンカード/i.test(JSON.stringify(parsed));
         const defaultCard = cards[0] ? `card:${cards[0].id}` : "cash";
         $("confirmPay").value = isCard ? defaultCard : "cash";
 
-        const container = $("confirmRows");
-        container.innerHTML = "";
         const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
-        const merged = [];
+        let merged = [];
         for (const it of rawItems) {
           const price = Math.round(Number(it.price ?? it.amount) || 0);
           const name = String(it.name || it.item || "").trim();
+          const cat = categories.includes(it.category) ? it.category : getDefaultCat();
+          const aiTax = it.t === "r" ? "reduced" : it.t === "e" ? "exempt" : it.t === "s" ? "standard" : defaultTaxTypeForCategory(cat);
           if (price < 0 && merged.length) {
             merged[merged.length - 1].price += price;
           } else {
             merged.push({
               name: name || "商品",
               price,
-              category: categories.includes(it.category) ? it.category : getDefaultCat()
+              category: cat,
+              taxType: aiTax,
+              taxRate: rateForTaxType(aiTax, undefined)
             });
           }
         }
         if (!merged.length) {
-          merged.push({ name: "レシート合計", price: 0, category: getDefaultCat() });
+          merged.push({
+            name: "レシート合計",
+            price: Number.isFinite(printedTotal) ? printedTotal : 0,
+            category: getDefaultCat(),
+            taxType: Number.isFinite(printedTotal) ? "included" : defaultTaxTypeForCategory(getDefaultCat()),
+            taxRate: 0
+          });
         }
-        merged.forEach((it) => addItemEditRow(container, it, getDefaultCat()));
+
+        merged = reconcileParsedTax(merged, printedTotal);
+
+        const container = $("confirmRows");
+        container.innerHTML = "";
+        const refresh = () => updateTaxCheckBar("confirmRows", "confirmTaxCheckBar", "confirmPrintedTotal");
+        merged.forEach((it) => addItemEditRow(container, it, getDefaultCat(), refresh));
+        refresh();
         openModal("confirmModal");
       }
 
@@ -1887,12 +2217,11 @@
         for (const rec of entries) {
           if (s && rec.date < s) continue;
           if (e && rec.date > e) continue;
-          for (const it of normalizeItems(rec)) {
-            const cat = categories.includes(it.category) ? it.category : "その他";
-            const p = Number(it.price) || 0;
-            totals.set(cat, (totals.get(cat) || 0) + p);
-            grand += p;
+          const calc = calcItemsWithTax(normalizeItems(rec));
+          for (const [cat, sum] of calc.catGross.entries()) {
+            totals.set(cat, (totals.get(cat) || 0) + sum);
           }
+          grand += calc.grossTotal;
         }
 
         const rows = [...totals.entries()]
@@ -1900,7 +2229,7 @@
           .map(([cat, sum]) => `<div class="list-row"><span>${escapeHtml(cat)}</span><strong>${yen(sum)}</strong></div>`)
           .join("");
         $("sumResultBox").innerHTML = `
-          <div class="muted">対象期間の合計</div>
+          <div class="muted">対象期間の合計（税込）</div>
           <div class="summary-amount" style="margin-bottom:8px;">${yen(grand)}</div>
           ${rows || `<div class="muted">該当する支出はありません。</div>`}
         `;
@@ -2186,6 +2515,11 @@
           renderFixed();
           openModal("fixedRegModal");
         });
+        $("openTaxSetBtn").addEventListener("click", () => {
+          $("taxReducedRate").value = String(taxRates.reduced);
+          $("taxStandardRate").value = String(taxRates.standard);
+          openModal("taxSetModal");
+        });
         $("openActionSetBtn").addEventListener("click", () => {
           $("calDisplayMode").value = getCalDisplayMode();
           $("confirmBeforeEdit").checked = getConfirmEnabled();
@@ -2279,8 +2613,10 @@
             const catList = categories.join("/");
             const prompt = [
               "日本のレシート画像を読み取りJSONのみ返してください。",
-              `形式: {"date":"YYYY-MM-DD","store":"店名","p":0,"items":[{"name":"品名","price":100,"category":"${getDefaultCat()}"}]}`,
+              `形式: {"date":"YYYY-MM-DD","store":"店名","p":0,"total":1200,"items":[{"name":"品名","price":100,"category":"${getDefaultCat()}","t":"r"}]}`,
+              "total はレシート印字のお買上総合計（税込支払額）。",
               "クレジット決済なら p を 1、それ以外は 0。値引き行は負の price にしてください。",
+              "t は軽減税率対象(※・*・軽・持ち帰り食品)なら r、非課税医療なら e、標準税率(日用品・外食・市販薬等)なら s。",
               `category は ${catList} のいずれか。`
             ].join("\n");
             const parsed = await callGeminiImage(b64, prompt);
@@ -2293,7 +2629,9 @@
         });
 
         $("manualAddRowBtn").addEventListener("click", () => {
-          addItemEditRow($("manualRows"), {}, $("manualDefaultCat").value || getDefaultCat());
+          const refresh = () => updateTaxCheckBar("manualRows", "manualTaxCheckBar", null);
+          addItemEditRow($("manualRows"), {}, $("manualDefaultCat").value || getDefaultCat(), refresh);
+          refresh();
         });
         $("manualCloseBtn").addEventListener("click", () => closeModal("manualModal"));
         $("manualSaveBtn").addEventListener("click", async () => {
@@ -2308,6 +2646,7 @@
             date,
             store: $("manualStore").value.trim() || items[0].name,
             payment: $("manualPay").value || "cash",
+            taxApplied: true,
             items
           };
           entries.push(rec);
@@ -2322,7 +2661,12 @@
         });
 
         $("confirmAddRowBtn").addEventListener("click", () => {
-          addItemEditRow($("confirmRows"), {}, getDefaultCat());
+          const refresh = () => updateTaxCheckBar("confirmRows", "confirmTaxCheckBar", "confirmPrintedTotal");
+          addItemEditRow($("confirmRows"), {}, getDefaultCat(), refresh);
+          refresh();
+        });
+        $("confirmPrintedTotal").addEventListener("input", () => {
+          updateTaxCheckBar("confirmRows", "confirmTaxCheckBar", "confirmPrintedTotal");
         });
         $("confirmBackBtn").addEventListener("click", () => closeModal("confirmModal"));
         $("confirmApplyBtn").addEventListener("click", async () => {
@@ -2332,11 +2676,14 @@
             alert("反映する品目を1件以上入力してください。");
             return;
           }
+          const printedVal = Number($("confirmPrintedTotal").value);
           const rec = {
             id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             date,
             store: $("confirmStore").value.trim() || "レシート",
             payment: $("confirmPay").value || "cash",
+            taxApplied: true,
+            printedTotal: Number.isFinite(printedVal) && printedVal > 0 ? Math.round(printedVal) : null,
             items
           };
           entries.push(rec);
@@ -2353,6 +2700,60 @@
           closeModal("confirmModal");
           switchTab("calendar");
           renderAll();
+        });
+
+        $("saveTaxRatesBtn").addEventListener("click", () => {
+          const reducedRaw = $("taxReducedRate").value.trim();
+          const standardRaw = $("taxStandardRate").value.trim();
+          const reduced = Number(reducedRaw);
+          const standard = Number(standardRaw);
+          if (reducedRaw === "" || !Number.isFinite(reduced) || reduced < 0 || reduced > 50) {
+            alert("軽減税率は 0〜50 の数値で入力してください。");
+            return;
+          }
+          if (standardRaw === "" || !Number.isFinite(standard) || standard < 0 || standard > 50) {
+            alert("標準税率は 0〜50 の数値で入力してください。");
+            return;
+          }
+          taxRates = { reduced, standard };
+          saveTaxRates();
+          alert(`税率を保存しました（軽減 ${taxRates.reduced}% / 標準 ${taxRates.standard}%）。`);
+        });
+
+        $("recalcTaxAskBtn").addEventListener("click", () => {
+          const targets = entries.filter((e) => !e.taxApplied);
+          if (!targets.length) {
+            alert("未計算のデータはありません（すべて消費税反映済みです）。");
+            return;
+          }
+          openDangerConfirm(
+            "既存データの消費税一括反映",
+            `消費税未反映のデータ <strong>${targets.length}件</strong> に対し、現在の税率（軽減 <strong>${taxRates.reduced}%</strong> / 標準 <strong>${taxRates.standard}%</strong> / 医療費は非課税0%）で税額を計算します。`,
+            async () => {
+              const updatedTargets = [];
+              entries = entries.map((rec) => {
+                if (rec.taxApplied) return rec;
+                const nextItems = normalizeItems(rec).map((it) => {
+                  const taxType = defaultTaxTypeForCategory(it.category);
+                  return {
+                    ...it,
+                    taxType,
+                    taxRate: rateForTaxType(taxType, undefined)
+                  };
+                });
+                const updated = { ...rec, taxApplied: true, items: nextItems };
+                updatedTargets.push(updated);
+                return updated;
+              });
+              for (const u of updatedTargets) {
+                await dbPut(STORE_ENTRIES, u);
+              }
+              closeModal("dangerConfirmModal");
+              closeModal("taxSetModal");
+              renderAll();
+              alert(`${updatedTargets.length}件に消費税を反映しました。`);
+            }
+          );
         });
 
         $("sumStartDate").addEventListener("change", renderSummary);
@@ -2421,7 +2822,7 @@
             name,
             amount,
             cycle: $("fixedCycle").value,
-            baseMonth: Number($("fixedBaseMonth").value) || 12,
+            baseMonth: Number($("fixedBaseMonth").value) || 1,
             day: Number($("fixedDay").value) || 25,
             payment: $("fixedPayMethod").value || "cash"
           };
@@ -2483,7 +2884,7 @@
         $("purgeAllAskBtn").addEventListener("click", () => {
           openDangerConfirm(
             "完全初期化の確認",
-            `登録データ（<strong>${entries.length}件</strong>）・固定費・カード・動作設定をすべて初期化し、品目は初期10項目に戻します。<br>※Gemini APIキーは残ります。この操作は元に戻せません。`,
+            `登録データ（<strong>${entries.length}件</strong>）・固定費・カード・動作設定をすべて初期化し、品目は初期10項目に戻します。<br>※Gemini APIキー・税率設定は残ります。この操作は元に戻せません。`,
             async () => {
               entries = [];
               templates = [];
@@ -2532,7 +2933,7 @@
         });
 
         $("exportJsonBtn").addEventListener("click", () => {
-          const blob = new Blob([JSON.stringify({ version: "2.5", entries, templates, cards, categories }, null, 2)], {
+          const blob = new Blob([JSON.stringify({ version: "2.6", entries, templates, cards, categories, taxRates }, null, 2)], {
             type: "application/json"
           });
           const a = document.createElement("a");
@@ -2547,6 +2948,13 @@
           if (!file) return;
           try {
             const parsed = JSON.parse(await file.text());
+            if (parsed.taxRates && typeof parsed.taxRates === "object") {
+              taxRates = {
+                reduced: parseRate(parsed.taxRates.reduced, 8),
+                standard: parseRate(parsed.taxRates.standard, 10)
+              };
+              saveTaxRates();
+            }
             if (Array.isArray(parsed.categories) && parsed.categories.length) {
               categories = [...new Set([...parsed.categories, "その他"])];
               saveCategories();
